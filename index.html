@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nek Notch – Lyrics, right in your notch</title>
+<meta name="description" content="Nek Notch is a small Windows app that shows synced Spotify lyrics at the top of your screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5eefb; --ink:#1b1426; --muted:#5d556b; --line:#e2d8ee;
+  --notch:#14432b; --lyric:#ff6fb5;
+  --grad:linear-gradient(90deg,#7a2be2,#e0327f);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+/* header */
+header{position:relative;height:72px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:72px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px}
+.brand img,.brand .logo{width:30px;height:30px;border-radius:9px}
+.logo{background:linear-gradient(135deg,#7a2be2,#e0327f);display:grid;place-items:center;color:#fff;font-size:15px}
+header nav a{color:var(--muted);font-size:17px}
+header nav a:hover{color:var(--ink)}
+
+/* live notch preview */
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(370px,52vw);height:50px;background:var(--notch);
+  border-radius:0 0 22px 22px;display:flex;align-items:center;gap:12px;padding:0 14px;transition:background .3s}
+.notch .logo{flex:none;width:32px;height:32px;border-radius:9px}
+.notch p{flex:1;text-align:center;color:var(--lyric);font-weight:600;font-size:15px;transition:opacity .35s,color .3s,transform .35s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:44px}
+.notch p.out{opacity:0;transform:translateY(6px)}
+
+/* hero */
+.hero{text-align:center;padding:96px 0 70px}
+h1{font-weight:800;font-size:clamp(48px,9vw,84px);line-height:1.05;letter-spacing:-.035em}
+.hero .sub{max-width:520px;margin:30px auto 0;font-size:19px;font-weight:300;color:var(--muted);line-height:1.75}
+.btn{display:inline-flex;align-items:center;gap:12px;margin-top:38px;padding:16px 32px;border-radius:999px;background:var(--grad);
+  color:#fff;font-weight:600;font-size:18px;box-shadow:0 12px 30px -10px rgba(190,40,140,.6);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 16px 34px -10px rgba(190,40,140,.7)}
+.btn:focus-visible,.sw:focus-visible,header a:focus-visible{outline:3px solid #7a2be2;outline-offset:3px}
+.note{margin-top:20px;font-size:15px;color:var(--muted)}
+
+/* swatches */
+.try{display:flex;justify-content:center;flex-wrap:wrap;gap:20px 44px;margin-top:64px;color:var(--muted);font-size:15px}
+.try div{display:flex;align-items:center;gap:10px}
+.sw{width:24px;height:24px;border-radius:50%;border:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);transition:transform .15s}
+.sw:hover{transform:scale(1.12)}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+
+/* features */
+.features{border-top:1px solid var(--line);padding:80px 0 100px}
+.features .wrap{display:grid;grid-template-columns:1fr 1.3fr;gap:60px}
+h2{font-weight:800;font-size:clamp(32px,4.4vw,42px);line-height:1.15;letter-spacing:-.025em}
+.features .lead{margin-top:20px;color:var(--muted);font-weight:300;font-size:18px}
+.list>div{padding:22px 0;border-bottom:1px solid var(--line)}
+.list>div:first-child{padding-top:0}
+.list>div:last-child{border:0}
+.list h3{font-size:19px;font-weight:600}
+.list p{color:var(--muted);font-weight:300;font-size:17px;margin-top:4px}
+
+/* how to download */
+.how{border-top:1px solid var(--line);padding:80px 0 100px}
+.how .wrap{display:grid;grid-template-columns:1fr 1.3fr;gap:60px}
+.steps{list-style:none;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:16px;padding:20px 0;border-bottom:1px solid var(--line)}
+.steps li:first-child{padding-top:0}
+.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:600;font-size:15px}
+.steps h3{font-size:19px;font-weight:600}
+.steps p{color:var(--muted);font-weight:300;font-size:17px;margin-top:4px}
+.safe{margin-top:28px;padding:22px 24px;border-radius:18px;background:#fff;border:1px solid var(--line)}
+.safe h3{font-size:19px;font-weight:600}
+.safe p{color:var(--muted);font-weight:300;font-size:17px;margin-top:6px}
+.safe a{color:#7a2be2;text-decoration:underline}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+@media(max-width:760px){
+  .features .wrap{grid-template-columns:1fr;gap:36px}
+  .notch{width:min(300px,60vw)}
+  header nav{display:none}
+  .hero{padding-top:72px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#"><span class="logo">♫</span>Nek Notch</a>
+    <nav style="display:flex;gap:28px"><a href="#download">How to download</a><a href="https://github.com/d17100705-ai/neknotch">GitHub</a></nav>
+  </div>
+  <div class="notch" aria-live="off">
+    <span class="logo">♫</span>
+    <p id="lyric">Hold the night a little while</p>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <h1>Lyrics, right<br>in your notch.</h1>
+    <p class="sub">Nek Notch is a small Windows app that shows synced Spotify lyrics at the top of your screen. Hover or tap it for controls and volume.</p>
+    <a class="btn" id="dl" href="https://github.com/d17100705-ai/neknotch/releases">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M7 1h2v7.6l2.8-2.8 1.4 1.4L8 12.4 2.8 7.2l1.4-1.4L7 8.6V1zM2 13h12v2H2z"/></svg>
+      Download for Windows
+    </a>
+    <p class="note" id="dlnote">Free. Needs Windows 10 or 11 and the Spotify desktop app. About 50 MB.</p>
+
+    <div class="try">
+      <div>Try a notch color <span id="notchSw" style="display:contents"></span></div>
+      <div>Try a lyrics color <span id="lyricSw" style="display:contents"></span></div>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="wrap">
+      <div>
+        <h2>Made to stay<br>out of your way</h2>
+        <p class="lead">It sits above everything else, shows one line at a time, and gets out of the way until you need it.</p>
+      </div>
+      <div class="list">
+        <div><h3>Lyrics that follow the song</h3><p>The current line changes in time with the music. Open the notch to see the line before and the line after.</p></div>
+        <div><h3>15 ways to show each line</h3><p>Pick how every line appears, then match the notch and lyrics to your setup with your own colors.</p></div>
+        <div><h3>Controls when you want them</h3><p>Hover or tap the notch to play, pause, skip and change the Spotify volume.</p></div>
+        <div><h3>Free and open source</h3><p>Built for Windows 10 and 11. The code is on GitHub under the MIT license.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="how" id="download">
+    <div class="wrap">
+      <div>
+        <h2>How to download<br>and install</h2>
+        <p class="lead">It takes about a minute. Make sure the Spotify desktop app is installed first (the web player won't work).</p>
+      </div>
+      <div>
+        <ol class="steps">
+          <li><div><h3>Click Download for Windows</h3><p>The installer, <b class="dl-name">NekNotch-Setup.exe</b>, starts downloading right away.</p></div></li>
+          <li><div><h3>Open the file</h3><p>Open it from your browser's downloads or your Downloads folder.</p></div></li>
+          <li><div><h3>Follow the setup</h3><p>Click through the steps. Then play a song on Spotify and the notch appears at the top of your screen.</p></div></li>
+          <li><div><h3>Seeing “Windows protected your PC”?</h3><p>Click <b>More info</b>, then <b>Run anyway</b>. This is normal and explained below.</p></div></li>
+        </ol>
+        <div class="safe">
+          <h3>Is it safe? Yes.</h3>
+          <p>Nek Notch is free and fully open source under the MIT license, so anyone can read exactly what it does in the <a href="https://github.com/d17100705-ai/neknotch">code on GitHub</a>. It only reads what Spotify is playing to show the lyrics and change the volume.</p>
+          <p>Windows shows the blue warning because the installer isn't code-signed. Code-signing certificates cost money, and Windows warns about every unsigned app. It doesn't mean something is wrong. Only download from this page or the official GitHub Releases page.</p>
+          <p>To remove it any time, go to Settings → Apps → Nek Notch → Uninstall.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Nek Notch</span>
+    <a href="https://github.com/d17100705-ai/neknotch">github.com/d17100705-ai/neknotch</a>
+  </div>
+</footer>
+
+<script>
+const notchColors=["#0d0d12","#222226","#0f1f3d","#3b1a73","#14432b","#5c1126","#7a4200","#eeeeee"];
+const lyricColors=["#ffffff","#25d366","#4cd0f5","#ff6fb5","#ffd43b","#ff9f40","#b794f6","#000000"];
+const root=document.documentElement.style;
+const lines=["Hold the night a little while","Let the city fall asleep","Stay with me, don't count the hours","Every light is on for us"];
+const lyric=document.getElementById("lyric");
+
+function make(el,colors,start,apply){
+  colors.forEach((c,i)=>{
+    const b=document.createElement("button");
+    b.className="sw";b.style.background=c;b.setAttribute("aria-label",c);
+    b.setAttribute("aria-pressed",i===start);
+    b.onclick=()=>{[...el.children].forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");apply(c)};
+    el.appendChild(b);
+  });
+}
+make(document.getElementById("notchSw"),notchColors,4,c=>root.setProperty("--notch",c));
+make(document.getElementById("lyricSw"),lyricColors,3,c=>root.setProperty("--lyric",c));
+
+/* Point the button at the newest release's installer */
+(()=>{
+  const btn=document.getElementById("dl");
+  let url=null;
+  async function find(){
+    if(url)return url;
+    try{
+      const r=await fetch("https://api.github.com/repos/d17100705-ai/neknotch/releases/latest");
+      if(!r.ok)throw 0;
+      const rel=await r.json();
+      const a=(rel.assets||[]).find(x=>/\.exe$/i.test(x.name));
+      if(!a)throw 0;
+      url=a.browser_download_url;
+      btn.href=url;
+      document.getElementById("dlnote").textContent="Free. Version "+rel.tag_name.replace(/^v/i,"")+", "+Math.round(a.size/1048576)+" MB. Needs Windows 10 or 11 and the Spotify desktop app.";
+      document.querySelectorAll(".dl-name").forEach(e=>e.textContent=a.name);
+    }catch(e){}
+    return url;
+  }
+  find();
+  btn.addEventListener("click",async e=>{
+    if(url)return;
+    e.preventDefault();
+    const u=await find();
+    location.href=u||btn.href;
+  });
+})();
+
+let i=0;
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+  setInterval(()=>{
+    lyric.classList.add("out");
+    setTimeout(()=>{i=(i+1)%lines.length;lyric.textContent=lines[i];lyric.classList.remove("out")},350);
+  },3200);
+}
+</script>
+</body>
+</html>
