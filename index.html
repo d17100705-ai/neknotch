@@ -65,6 +65,19 @@ h2{font-weight:800;font-size:clamp(32px,4.4vw,42px);line-height:1.15;letter-spac
 .list h3{font-size:19px;font-weight:600}
 .list p{color:var(--muted);font-weight:300;font-size:17px;margin-top:4px}
 
+/* how to download */
+.how{border-top:1px solid var(--line);padding:80px 0 100px}
+.how .wrap{display:grid;grid-template-columns:1fr 1.3fr;gap:60px}
+.steps{list-style:none;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:16px;padding:20px 0;border-bottom:1px solid var(--line)}
+.steps li:first-child{padding-top:0}
+.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:600;font-size:15px}
+.steps h3{font-size:19px;font-weight:600}
+.steps p{color:var(--muted);font-weight:300;font-size:17px;margin-top:4px}
+.safe{margin-top:28px;padding:22px 24px;border-radius:18px;background:#fff;border:1px solid var(--line)}
+.safe h3{font-size:19px;font-weight:600}
+.safe p{color:var(--muted);font-weight:300;font-size:17px;margin-top:6px}
+.safe a{color:#7a2be2;text-decoration:underline}
 footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:15px}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 
@@ -82,7 +95,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 <header>
   <div class="wrap">
     <a class="brand" href="#"><img src="icon.png" alt="" onerror="this.outerHTML='<span class=&quot;logo&quot;>♫</span>'">Nek Notch</a>
-    <nav><a href="https://github.com/d17100705-ai/neknotch">GitHub</a></nav>
+    <nav style="display:flex;gap:28px"><a href="#download">How to download</a><a href="https://github.com/d17100705-ai/neknotch">GitHub</a></nav>
   </div>
   <div class="notch" aria-live="off">
     <span class="logo">♫</span>
@@ -117,6 +130,29 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
         <div><h3>15 ways to show each line</h3><p>Pick how every line appears, then match the notch and lyrics to your setup with your own colors.</p></div>
         <div><h3>Controls when you want them</h3><p>Hover or tap the notch to play, pause, skip and change the Spotify volume.</p></div>
         <div><h3>Free and open source</h3><p>Built for Windows 10 and 11. The code is on GitHub under the MIT license.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="how" id="download">
+    <div class="wrap">
+      <div>
+        <h2>How to download<br>and install</h2>
+        <p class="lead">It takes about a minute. Make sure the Spotify desktop app is installed first (the web player won't work).</p>
+      </div>
+      <div>
+        <ol class="steps">
+          <li><div><h3>Open the Releases page</h3><p>Press “Download for Windows” above, or go to the <a href="https://github.com/d17100705-ai/neknotch/releases" style="text-decoration:underline">Releases page</a> on GitHub.</p></div></li>
+          <li><div><h3>Download the installer</h3><p>Get the file named <b>NekNotch-Setup-1.0.0.exe</b>.</p></div></li>
+          <li><div><h3>Run it and follow the setup</h3><p>Open the file you downloaded and click through the steps. Then play a song on Spotify and the notch appears at the top of your screen.</p></div></li>
+          <li><div><h3>Seeing “Windows protected your PC”?</h3><p>Click <b>More info</b>, then <b>Run anyway</b>. This is normal and explained below.</p></div></li>
+        </ol>
+        <div class="safe">
+          <h3>Is it safe? Yes.</h3>
+          <p>Nek Notch is free and fully open source under the MIT license, so anyone can read exactly what it does in the <a href="https://github.com/d17100705-ai/neknotch">code on GitHub</a>. It only reads what Spotify is playing to show the lyrics and change the volume.</p>
+          <p>Windows shows the blue warning because the installer isn't code-signed. Code-signing certificates cost money, and Windows warns about every unsigned app. It doesn't mean something is wrong. Only download from this page or the official GitHub Releases page.</p>
+          <p>To remove it any time, go to Settings → Apps → Nek Notch → Uninstall.</p>
+        </div>
       </div>
     </div>
   </section>
