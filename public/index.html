@@ -1,284 +1,201 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nek Airplay – mirror your iPhone screen to your Windows PC</title>
-<meta name="description" content="Nek Airplay mirrors your iPhone screen to your Windows PC over Wi-Fi. Free and open source.">
-<meta name="theme-color" content="#F4EFFB">
-<meta property="og:title" content="Nek Airplay">
-<meta property="og:description" content="Mirror your iPhone screen to your Windows PC over Wi-Fi.">
-<meta property="og:image" content="assets/icon.png">
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="icon" type="image/png" href="assets/icon.png">
+<title>Nek Notch – Lyrics, right in your notch</title>
+<meta name="description" content="Nek Notch is a small Windows app that shows synced Spotify lyrics at the top of your screen.">
+<link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --paper:#F4EFFB;
-  --ink:#1A1424;
-  --muted:#5E5570;
-  --line:#DDD3EC;
-  --violet:#6D28D9;
-  --pink:#DB2777;
-  --live:#22C55E;
-  --notch:#0C0C10;
-  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
-  --body:"Instrument Sans","Segoe UI",system-ui,sans-serif;
+  --bg:#f5eefb; --ink:#1b1426; --muted:#5d556b; --line:#e2d8ee;
+  --notch:#14432b; --lyric:#ff6fb5;
+  --grad:linear-gradient(90deg,#7a2be2,#e0327f);
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6 var(--body);-webkit-font-smoothing:antialiased}
-a{color:inherit}
-:focus-visible{outline:3px solid var(--violet);outline-offset:3px;border-radius:6px}
-.wrap{width:min(1080px,100% - 2.5rem);margin-inline:auto}
+body{background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
 
-/* top bar */
-.bar{position:absolute;inset:0 0 auto 0;z-index:2;pointer-events:none}
-.bar a{pointer-events:auto}
-.bar .wrap{display:flex;justify-content:space-between;align-items:center;padding-top:1rem}
-.brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;font:700 1.05rem var(--display)}
-.brand img{width:30px;height:30px;border-radius:8px}
-.bar a.gh{font-weight:500;text-decoration:none;color:var(--muted)}
-.bar a.gh:hover{color:var(--ink)}
-@media (max-width:760px){.bar{display:none}}
+/* header */
+header{position:relative;height:72px}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:72px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px}
+.brand img,.brand .logo{width:30px;height:30px;border-radius:9px}
+.logo{background:linear-gradient(135deg,#7a2be2,#e0327f);display:grid;place-items:center;color:#fff;font-size:15px}
+header nav a{color:var(--muted);font-size:17px}
+header nav a:hover{color:var(--ink)}
+
+/* live notch preview */
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(370px,52vw);height:50px;background:var(--notch);
+  border-radius:0 0 22px 22px;display:flex;align-items:center;gap:12px;padding:0 14px;transition:background .3s}
+.notch .logo{flex:none;width:32px;height:32px;border-radius:9px}
+.notch p{flex:1;text-align:center;color:var(--lyric);font-weight:600;font-size:15px;transition:opacity .35s,color .3s,transform .35s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:44px}
+.notch p.out{opacity:0;transform:translateY(6px)}
 
 /* hero */
-.hero{position:relative;padding:5.5rem 0 4.5rem;text-align:center;overflow:hidden}
-.stage{display:flex;justify-content:center;position:absolute;inset:0 0 auto 0;height:210px;pointer-events:none}
-.stage .notch{pointer-events:auto}
-h1{font:800 clamp(2.6rem,7.4vw,5.4rem)/.98 var(--display);letter-spacing:-.035em;margin:7rem auto 1.1rem;max-width:13ch;text-wrap:balance}
-.lede{font-size:1.2rem;max-width:34rem;margin:0 auto 2rem;color:var(--muted);text-wrap:pretty}
-.btn{display:inline-flex;align-items:center;gap:.7rem;padding:.95rem 1.7rem;border-radius:999px;color:#fff;text-decoration:none;font:700 1.1rem var(--display);background:linear-gradient(100deg,var(--violet),var(--pink));box-shadow:0 10px 28px -10px rgba(109,40,217,.65);transition:transform .15s,box-shadow .15s}
-.btn:hover{transform:translateY(-2px);box-shadow:0 16px 32px -12px rgba(109,40,217,.7)}
-.btn svg{width:20px;height:20px}
-.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);font-size:1rem;padding:.7rem 1.3rem}
-.btn.alt:hover{background:var(--ink);color:#fff;transform:none;box-shadow:inset 0 0 0 2px var(--ink)}
-.fine{margin:1rem 0 0;font-size:.95rem;color:var(--muted)}
-.stat{margin:2.6rem auto 0;display:inline-flex;align-items:baseline;gap:.6rem;padding:.55rem 1.2rem;border-radius:999px;background:#E9E1F7}
-.stat[hidden]{display:none}
-.stat b{font:800 1.5rem var(--display);font-variant-numeric:tabular-nums}
-.stat span{font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.hero{text-align:center;padding:96px 0 70px}
+h1{font-weight:800;font-size:clamp(48px,9vw,84px);line-height:1.05;letter-spacing:-.035em}
+.hero .sub{max-width:520px;margin:30px auto 0;font-size:19px;font-weight:300;color:var(--muted);line-height:1.75}
+.btn{display:inline-flex;align-items:center;gap:12px;margin-top:38px;padding:16px 32px;border-radius:999px;background:var(--grad);
+  color:#fff;font-weight:600;font-size:18px;box-shadow:0 12px 30px -10px rgba(190,40,140,.6);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 16px 34px -10px rgba(190,40,140,.7)}
+.btn:focus-visible,.sw:focus-visible,header a:focus-visible{outline:3px solid #7a2be2;outline-offset:3px}
+.note{margin-top:20px;font-size:15px;color:var(--muted)}
 
-/* the notch demo */
-.notch{--bg:var(--notch);--chrome:#fff;
-  position:relative;width:min(340px,calc(100vw - 1.5rem));height:50px;background:var(--bg);color:var(--chrome);
-  border-radius:0 0 24px 24px;overflow:hidden;cursor:pointer;
-  transition:width .35s cubic-bezier(.3,.9,.3,1),height .35s cubic-bezier(.3,.9,.3,1);text-align:center}
-.notch.open,.notch:hover,.notch:focus-within{width:min(420px,calc(100vw - 1.5rem));height:196px}
-.layer{position:absolute;inset:0;transition:opacity .2s}
-.compact{display:flex;align-items:center;justify-content:center;gap:.65rem;padding:0 .9rem;font:700 .95rem var(--display)}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--live);flex:none;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:ping 1.8s infinite}
-.off .dot{background:#8b8697;animation:none}
-@keyframes ping{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}70%{box-shadow:0 0 0 9px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
-.full{padding:.8rem 1rem 1rem;display:grid;grid-template-rows:auto 1fr auto;opacity:0;pointer-events:none;text-align:left}
-.notch.open .compact,.notch:hover .compact,.notch:focus-within .compact{opacity:0}
-.notch.open .full,.notch:hover .full,.notch:focus-within .full{opacity:1;pointer-events:auto;transition-delay:.12s}
-.head{display:flex;align-items:center;gap:.7rem}
-.head img{width:30px;height:30px;border-radius:8px}
-.head b{font:700 .95rem var(--display);flex:1}
-.head .st{font-size:.75rem;opacity:.7}
-.pair{display:flex;align-items:center;justify-content:center;gap:.9rem;align-self:center}
-.pair svg.dev{width:44px;height:44px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.pair .arrow{width:70px;height:2px;background:repeating-linear-gradient(90deg,#fff 0 6px,transparent 6px 12px);opacity:.8;animation:flow .8s linear infinite}
-.off .pair .arrow{animation:none;opacity:.25}
-@keyframes flow{to{background-position:12px 0}}
-.foot{display:flex;justify-content:space-between;align-items:center;font-size:.78rem}
-.foot span{opacity:.7}
-.foot button{all:unset;cursor:pointer;padding:.3rem .8rem;border-radius:999px;font:600 .8rem var(--body);background:#fff;color:#111}
-.foot button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* swatches */
+.try{display:flex;justify-content:center;flex-wrap:wrap;gap:20px 44px;margin-top:64px;color:var(--muted);font-size:15px}
+.try div{display:flex;align-items:center;gap:10px}
+.sw{width:24px;height:24px;border-radius:50%;border:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);transition:transform .15s}
+.sw:hover{transform:scale(1.12)}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 
-/* sections */
-section{padding:4.5rem 0;border-top:1px solid var(--line)}
-.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:3rem}
-@media (max-width:820px){.split{grid-template-columns:1fr;gap:1.5rem}}
-h2{font:800 clamp(1.8rem,4vw,2.7rem)/1.05 var(--display);letter-spacing:-.03em;margin:0;text-wrap:balance}
-.sub{color:var(--muted);margin:.8rem 0 0;max-width:26rem}
-dl{margin:0}
-dl div{padding:1.1rem 0;border-bottom:1px solid var(--line)}
-dl div:first-child{padding-top:0}
-dt{font:700 1.15rem var(--display);margin-bottom:.15rem}
-dd{margin:0;color:var(--muted);max-width:38rem}
-ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
-ol.steps li{counter-increment:s;display:grid;grid-template-columns:2.4rem 1fr;gap:.4rem;padding:1.1rem 0;border-bottom:1px solid var(--line)}
-ol.steps li:first-child{padding-top:0}
-ol.steps li::before{content:counter(s);font:800 1.5rem/1.2 var(--display);color:var(--violet)}
-ol.steps .t{font:700 1.15rem var(--display);display:block}
-ol.steps p{margin:.15rem 0 0;color:var(--muted)}
-.warn{display:inline-block;margin-top:.5rem;padding:.55rem .8rem;border-radius:10px;background:#E9E1F7;font-size:.95rem;color:var(--ink)}
-.mirror{margin-top:2rem;max-width:26rem}
-.mirror svg{width:100%;height:auto;display:block}
-.mirror .link{stroke:var(--violet);stroke-width:3;stroke-linecap:round;stroke-dasharray:2 10;animation:flowl 1s linear infinite}
-@keyframes flowl{to{stroke-dashoffset:-12}}
-details{border-bottom:1px solid var(--line);padding:1rem 0}
-summary{cursor:pointer;font:700 1.1rem var(--display);list-style:none;display:flex;justify-content:space-between;gap:1rem}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";font-weight:500;color:var(--violet);transition:transform .2s}
-details[open] summary::after{transform:rotate(45deg)}
-details p{margin:.6rem 0 0;color:var(--muted);max-width:40rem}
-.cta{text-align:center}
-.cta h2{margin:0 auto 1.5rem;max-width:16ch}
-footer{padding:2.5rem 0 3rem;border-top:1px solid var(--line);color:var(--muted);font-size:.95rem}
-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.8rem 2rem}
-footer a{text-underline-offset:3px}
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important}
-  html{scroll-behavior:auto}
+/* features */
+.features{border-top:1px solid var(--line);padding:80px 0 100px}
+.features .wrap{display:grid;grid-template-columns:1fr 1.3fr;gap:60px}
+h2{font-weight:800;font-size:clamp(32px,4.4vw,42px);line-height:1.15;letter-spacing:-.025em}
+.features .lead{margin-top:20px;color:var(--muted);font-weight:300;font-size:18px}
+.list>div{padding:22px 0;border-bottom:1px solid var(--line)}
+.list>div:first-child{padding-top:0}
+.list>div:last-child{border:0}
+.list h3{font-size:19px;font-weight:600}
+.list p{color:var(--muted);font-weight:300;font-size:17px;margin-top:4px}
+
+/* how to download */
+.how{border-top:1px solid var(--line);padding:80px 0 100px}
+.how .wrap{display:grid;grid-template-columns:1fr 1.3fr;gap:60px}
+.steps{list-style:none;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:16px;padding:20px 0;border-bottom:1px solid var(--line)}
+.steps li:first-child{padding-top:0}
+.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:600;font-size:15px}
+.steps h3{font-size:19px;font-weight:600}
+.steps p{color:var(--muted);font-weight:300;font-size:17px;margin-top:4px}
+.safe{margin-top:28px;padding:22px 24px;border-radius:18px;background:#fff;border:1px solid var(--line)}
+.safe h3{font-size:19px;font-weight:600}
+.safe p{color:var(--muted);font-weight:300;font-size:17px;margin-top:6px}
+.safe a{color:#7a2be2;text-decoration:underline}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+@media(max-width:760px){
+  .features .wrap{grid-template-columns:1fr;gap:36px}
+  .notch{width:min(300px,60vw)}
+  header nav{display:none}
+  .hero{padding-top:72px}
 }
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto}}
 </style>
 </head>
 <body>
 
-<header class="bar">
+<header>
   <div class="wrap">
-    <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="30" height="30"><span>Nek Airplay</span></a>
-    <a class="gh" href="https://github.com/d17100705-ai/NekAirplay" rel="noopener">GitHub</a>
+    <a class="brand" href="#"><img class="logo" src="/icon.png" alt="" width="30" height="30">Nek Notch</a>
+    <nav style="display:flex;gap:28px"><a href="#download">How to download</a><a href="https://github.com/d17100705-ai/neknotch">GitHub</a></nav>
+  </div>
+  <div class="notch" aria-live="off">
+    <span class="logo">♫</span>
+    <p id="lyric">Hold the night a little while</p>
   </div>
 </header>
 
-<main id="top">
-<section class="hero" style="border-top:0">
-  <div class="stage">
-    <div class="notch" id="notch" tabindex="0" role="group" aria-label="Interactive demo of Nek Airplay. Hover or focus to open it.">
-      <div class="layer compact" aria-hidden="true"><span class="dot"></span><span id="mini">iPhone connected</span></div>
-      <div class="layer full">
-        <div class="head">
-          <img src="assets/icon.png" alt="">
-          <b>Nek Airplay</b>
-          <span class="st" id="st">Mirroring over Wi-Fi</span>
-        </div>
-        <div class="pair" aria-hidden="true">
-          <svg class="dev" viewBox="0 0 48 48"><rect x="15" y="5" width="18" height="38" rx="4"/><path d="M22 38h4"/></svg>
-          <span class="arrow"></span>
-          <svg class="dev" viewBox="0 0 48 48"><rect x="4" y="8" width="40" height="26" rx="3"/><path d="M16 42h16M24 34v8"/></svg>
-        </div>
-        <div class="foot"><span>Demo, not a real connection</span><button type="button" id="tog">Disconnect</button></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="wrap">
-    <h1>Your iPhone screen, on your PC.</h1>
-    <p class="lede">Nek Airplay mirrors your iPhone to your Windows PC over Wi-Fi. Nothing to install on the phone.</p>
-    <a class="btn" href="/api/download">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>
+<main>
+  <section class="hero wrap">
+    <h1>Lyrics, right<br>in your notch.</h1>
+    <p class="sub">Nek Notch is a small Windows app that shows synced Spotify lyrics at the top of your screen. Hover or tap it for controls and volume.</p>
+    <a class="btn" id="dl" href="/api/download">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M7 1h2v7.6l2.8-2.8 1.4 1.4L8 12.4 2.8 7.2l1.4-1.4L7 8.6V1zM2 13h12v2H2z"/></svg>
       Download for Windows
     </a>
-    <p class="fine" id="meta">Free. For Windows 10 and 11 (64-bit).</p>
-    <div class="stat" id="stat" hidden><b id="count"></b><span>Downloads</span></div>
-  </div>
-</section>
+    <p class="note" id="dlnote">Free. Needs Windows 10 or 11 and the Spotify desktop app. About 50 MB.</p>
 
-<section id="features">
-  <div class="wrap split">
-    <div>
-      <h2>Mirroring without the fuss</h2>
-      <p class="sub">Open the app, pick your PC from the iPhone, and your screen shows up.</p>
+    <div class="try">
+      <div>Try a notch color <span id="notchSw" style="display:contents"></span></div>
+      <div>Try a lyrics color <span id="lyricSw" style="display:contents"></span></div>
     </div>
-    <dl>
-      <div><dt>Nothing to install on your iPhone</dt><dd>It uses Screen Mirroring, which is already in Control Center. Your PC simply appears in the list.</dd></div>
-      <div><dt>Starts the receiver for you</dt><dd>When you open Nek Airplay it starts the receiver automatically, so there is nothing to configure.</dd></div>
-      <div><dt>Over Wi-Fi, no cable</dt><dd>Your iPhone and PC only need to be on the same Wi-Fi network.</dd></div>
-      <div><dt>Free and open source</dt><dd>The full source code is on GitHub. Read it, build it yourself, or report a problem.</dd></div>
-    </dl>
-  </div>
-</section>
+  </section>
 
-<section id="install">
-  <div class="wrap split">
-    <div>
-      <h2>Install in a minute</h2>
-      <p class="sub">There is nothing to sign up for.</p>
-    </div>
-    <ol class="steps">
-      <li><div><span class="t">Download and run the installer</span><p>Use the button at the top of this page.</p></div></li>
-      <li><div><span class="t">Get past the Windows warning</span><p>Windows may say “Windows protected your PC” because the installer isn’t code-signed.</p><span class="warn">Click <b>More info</b>, then <b>Run anyway</b>.</span></div></li>
-      <li><div><span class="t">Allow the firewall</span><p>When Windows asks about the firewall, click <b>Allow</b> for private networks. Without this your iPhone can’t find your PC.</p></div></li>
-    </ol>
-  </div>
-</section>
-
-<section id="mirror">
-  <div class="wrap split">
-    <div>
-      <h2>Start mirroring</h2>
-      <p class="sub">Three steps, every time.</p>
-      <div class="mirror" aria-hidden="true">
-        <svg viewBox="0 0 400 200" fill="none">
-          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C3AED"/><stop offset="1" stop-color="#EC4899"/></linearGradient></defs>
-          <rect x="18" y="30" width="86" height="150" rx="16" fill="#1A1424"/>
-          <rect x="26" y="42" width="70" height="126" rx="8" fill="url(#g)"/>
-          <line class="link" x1="120" y1="105" x2="168" y2="105"/>
-          <rect x="182" y="40" width="200" height="124" rx="10" fill="#1A1424"/>
-          <rect x="190" y="48" width="184" height="108" rx="5" fill="url(#g)"/>
-          <path d="M252 188h60M282 164v24" stroke="#1A1424" stroke-width="8" stroke-linecap="round"/>
-        </svg>
+  <section class="features">
+    <div class="wrap">
+      <div>
+        <h2>Made to stay<br>out of your way</h2>
+        <p class="lead">It sits above everything else, shows one line at a time, and gets out of the way until you need it.</p>
+      </div>
+      <div class="list">
+        <div><h3>Lyrics that follow the song</h3><p>The current line changes in time with the music. Open the notch to see the line before and the line after.</p></div>
+        <div><h3>15 ways to show each line</h3><p>Pick how every line appears, then match the notch and lyrics to your setup with your own colors.</p></div>
+        <div><h3>Controls when you want them</h3><p>Hover or tap the notch to play, pause, skip and change the Spotify volume.</p></div>
+        <div><h3>Free and open source</h3><p>Built for Windows 10 and 11. The code is on GitHub under the MIT license.</p></div>
       </div>
     </div>
-    <ol class="steps">
-      <li><div><span class="t">Use the same Wi-Fi</span><p>Put your iPhone and your PC on the same network, with no VPN on either.</p></div></li>
-      <li><div><span class="t">Open Nek Airplay</span><p>It starts the receiver automatically.</p></div></li>
-      <li><div><span class="t">Pick your PC on the iPhone</span><p>Open <b>Control Center</b>, tap <b>Screen Mirroring</b> and choose your PC.</p></div></li>
-    </ol>
-  </div>
-</section>
+  </section>
 
-<section id="faq">
-  <div class="wrap split">
-    <div><h2>Questions</h2></div>
-    <div>
-      <details><summary>My PC doesn’t show up in Screen Mirroring</summary><p>Check that both devices are on the same Wi-Fi with no VPN, that Nek Airplay is open, and that you allowed it through the Windows firewall for private networks. Then open the app again.</p></details>
-      <details><summary>Why does Windows warn me about the installer?</summary><p>SmartScreen warns about apps from publishers it hasn’t seen before, and code-signing certificates cost money. The source code is on GitHub if you want to check it or build the installer yourself.</p></details>
-      <details><summary>Do I need to install anything on my iPhone?</summary><p>No. Screen Mirroring is already built into iOS.</p></details>
-      <details><summary>Is Nek Airplay made by Apple?</summary><p>No. It is an independent project, powered by the open-source <a href="https://github.com/FDH2/UxPlay" rel="noopener">UxPlay</a>, and is not connected to or endorsed by Apple.</p></details>
+  <section class="how" id="download">
+    <div class="wrap">
+      <div>
+        <h2>How to download<br>and install</h2>
+        <p class="lead">It takes about a minute. Make sure the Spotify desktop app is installed first (the web player won't work).</p>
+      </div>
+      <div>
+        <ol class="steps">
+          <li><div><h3>Click Download for Windows</h3><p>The installer, <b class="dl-name">NekNotch-Setup.exe</b>, starts downloading right away.</p></div></li>
+          <li><div><h3>Open the file</h3><p>Open it from your browser's downloads or your Downloads folder.</p></div></li>
+          <li><div><h3>Follow the setup</h3><p>Click through the steps. Then play a song on Spotify and the notch appears at the top of your screen.</p></div></li>
+          <li><div><h3>Seeing “Windows protected your PC”?</h3><p>Click <b>More info</b>, then <b>Run anyway</b>. This is normal and explained below.</p></div></li>
+        </ol>
+        <div class="safe">
+          <h3>Is it safe? Yes.</h3>
+          <p>Nek Notch is free and fully open source under the MIT license, so anyone can read exactly what it does in the <a href="https://github.com/d17100705-ai/neknotch">code on GitHub</a>. It only reads what Spotify is playing to show the lyrics and change the volume.</p>
+          <p>Windows shows the blue warning because the installer isn't code-signed. Code-signing certificates cost money, and Windows warns about every unsigned app. It doesn't mean something is wrong. Only download from this page or the official GitHub Releases page.</p>
+          <p>To remove it any time, go to Settings → Apps → Nek Notch → Uninstall.</p>
+        </div>
+      </div>
     </div>
-  </div>
-</section>
-
-<section class="cta">
-  <div class="wrap">
-    <h2>Put your phone on the big screen.</h2>
-    <a class="btn" href="/api/download">
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>
-      Download for Windows
-    </a>
-    <p class="fine"><a class="btn alt" href="https://github.com/d17100705-ai/NekAirplay" rel="noopener" style="margin-top:.6rem">View source on GitHub</a></p>
-  </div>
-</section>
+  </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>Nek Airplay is free and open source. Powered by <a href="https://github.com/FDH2/UxPlay" rel="noopener">UxPlay</a>.</span>
-    <span><a href="https://github.com/d17100705-ai/NekAirplay" rel="noopener">Source on GitHub</a></span>
+    <span>Nek Notch</span>
+    <a href="https://github.com/d17100705-ai/neknotch">github.com/d17100705-ai/neknotch</a>
   </div>
 </footer>
 
 <script>
-/* demo notch */
-const notch = document.getElementById("notch"), tog = document.getElementById("tog");
-let on = true;
-tog.onclick = () => {
-  on = !on;
-  notch.classList.toggle("off", !on);
-  document.getElementById("mini").textContent = on ? "iPhone connected" : "Waiting for iPhone…";
-  document.getElementById("st").textContent = on ? "Mirroring over Wi-Fi" : "Not connected";
-  tog.textContent = on ? "Disconnect" : "Connect";
-};
-notch.addEventListener("click", e => { if (!e.target.closest("button")) notch.classList.toggle("open"); });
+const notchColors=["#0d0d12","#222226","#0f1f3d","#3b1a73","#14432b","#5c1126","#7a4200","#eeeeee"];
+const lyricColors=["#ffffff","#25d366","#4cd0f5","#ff6fb5","#ffd43b","#ff9f40","#b794f6","#000000"];
+const root=document.documentElement.style;
+const lines=["Hold the night a little while","Let the city fall asleep","Stay with me, don't count the hours","Every light is on for us"];
+const lyric=document.getElementById("lyric");
 
-/* live download count and version from /api/count */
-fetch("/api/count").then(r => r.json()).then(d => {
-  if (d.downloads !== null && d.downloads !== undefined) {
-    document.getElementById("count").textContent = Number(d.downloads).toLocaleString();
-    document.getElementById("stat").hidden = false;
-  }
-  if (d.version) {
-    const size = d.size ? ", " + Math.round(d.size / 1048576) + " MB" : "";
-    document.getElementById("meta").textContent = "Free. Version " + d.version + size + ". For Windows 10 and 11 (64-bit).";
-  }
-}).catch(() => {});
+function make(el,colors,start,apply){
+  colors.forEach((c,i)=>{
+    const b=document.createElement("button");
+    b.className="sw";b.style.background=c;b.setAttribute("aria-label",c);
+    b.setAttribute("aria-pressed",i===start);
+    b.onclick=()=>{[...el.children].forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");apply(c)};
+    el.appendChild(b);
+  });
+}
+make(document.getElementById("notchSw"),notchColors,4,c=>root.setProperty("--notch",c));
+make(document.getElementById("lyricSw"),lyricColors,3,c=>root.setProperty("--lyric",c));
+
+/* Point the button at the newest release's installer */
+fetch("/api/count").then(r=>r.json()).then(d=>{
+  if(!d.version)return;
+  document.getElementById("dlnote").textContent="Free. Version "+d.version+(d.size?", "+Math.round(d.size/1048576)+" MB":"")+". Needs Windows 10 or 11 and the Spotify desktop app.";
+}).catch(()=>{});
+let i=0;
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+  setInterval(()=>{
+    lyric.classList.add("out");
+    setTimeout(()=>{i=(i+1)%lines.length;lyric.textContent=lines[i];lyric.classList.remove("out")},350);
+  },3200);
+}
 </script>
 </body>
 </html>

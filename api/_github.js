@@ -1,9 +1,9 @@
 // Shared helper. Files starting with "_" in /api are not exposed as endpoints.
-const REPO = process.env.GITHUB_REPO || 'd17100705-ai/NekAirplay';
-const FALLBACK_FILE = process.env.FALLBACK_FILE || 'NekAirplay-Setup-0.1.0.exe';
+const REPO = process.env.GITHUB_REPO || 'd17100705-ai/neknotch';
+const FALLBACK_FILE = process.env.FALLBACK_FILE || 'NekNotch-Setup-2.0.0.exe';
 
 async function getReleaseInfo() {
-  const headers = { 'User-Agent': 'nek-airplay-site', Accept: 'application/vnd.github+json' };
+  const headers = { 'User-Agent': 'nek-notch-site', Accept: 'application/vnd.github+json' };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
 
   const res = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=30`, { headers });
