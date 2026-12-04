@@ -47,11 +47,13 @@
         </Border.LayoutTransform>
         <Border.ContextMenu>
             <ContextMenu>
+                <MenuItem x:Name="UpdateItem" Header="Update available" Visibility="Collapsed" FontWeight="SemiBold" Click="Update_Click" />
                 <MenuItem x:Name="StartupItem" Header="Start with Windows" IsCheckable="True" Click="Startup_Click" />
                 <MenuItem x:Name="HideItem" Header="Hide notch" Click="Hide_Click" />
                 <MenuItem x:Name="HideAppItem" Header="Hide in the app in front" Click="HideInApp_Click" />
                 <MenuItem x:Name="HiddenAppsMenu" Header="Hidden in apps" />
                 <MenuItem x:Name="AnimationMenu" Header="Lyric animation" />
+                <MenuItem Header="Info, alerts &amp; colors…" Click="Features_Click" />
                 <MenuItem Header="Settings…" Click="Settings_Click" />
                 <Separator />
                 <MenuItem Header="Quit" Click="Quit_Click" />
@@ -59,97 +61,119 @@
         </Border.ContextMenu>
 
         <Grid>
-        <TextBlock x:Name="PeekText" Text="Double-click to show" Foreground="White" FontSize="12" FontWeight="SemiBold"
-                   HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0" IsHitTestVisible="False" />
+            <TextBlock x:Name="PeekText" Text="Double-click to show" Foreground="White" FontSize="12" FontWeight="SemiBold"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0" IsHitTestVisible="False" />
 
-        <Grid x:Name="Content" Margin="16,8,16,8" Opacity="0">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
+            <!-- Stats-only view: hovering with nothing playing -->
+            <TextBlock x:Name="StatsOnly" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Opacity="0" IsHitTestVisible="False" />
 
-            <!-- Header row: album art | lyric line (compact) or title/artist (hover) | controls (hover) -->
-            <Grid x:Name="Header" Grid.Row="0" Height="38">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+            <!-- Alert view: low battery, update available, update progress -->
+            <StackPanel x:Name="AlertHost" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Opacity="0" IsHitTestVisible="False">
+                <TextBlock x:Name="AlertIcon" FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="#FFB84D"
+                           VerticalAlignment="Center" Margin="0,0,10,0" />
+                <TextBlock x:Name="AlertText" Foreground="White" FontSize="14" FontWeight="SemiBold"
+                           VerticalAlignment="Center" />
+            </StackPanel>
 
-                <Border Grid.Column="0" Width="34" Height="34" CornerRadius="8" Background="#222">
-                    <Border CornerRadius="8">
-                        <Border.Background>
-                            <ImageBrush x:Name="ArtBrush" Stretch="UniformToFill" />
-                        </Border.Background>
+            <Grid x:Name="Content" Margin="16,8,16,8" Opacity="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Header row: album art | lyric line (compact) or title/artist (hover) | controls (hover) -->
+                <Grid x:Name="Header" Grid.Row="0" Height="38">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Width="34" Height="34" CornerRadius="8" Background="#222">
+                        <Border CornerRadius="8">
+                            <Border.Background>
+                                <ImageBrush x:Name="ArtBrush" Stretch="UniformToFill" />
+                            </Border.Background>
+                        </Border>
                     </Border>
-                </Border>
 
-                <Grid Grid.Column="1" Margin="12,0">
-                    <StackPanel x:Name="TitleStack" VerticalAlignment="Center" Opacity="0">
-                        <TextBlock x:Name="TitleText" Foreground="White" FontSize="13" FontWeight="SemiBold"
-                                   TextTrimming="CharacterEllipsis" />
-                        <TextBlock x:Name="ArtistText" Foreground="#9A9A9A" FontSize="11"
-                                   TextTrimming="CharacterEllipsis" />
+                    <Grid Grid.Column="1" Margin="12,0">
+                        <StackPanel x:Name="TitleStack" VerticalAlignment="Center" Opacity="0">
+                            <TextBlock x:Name="TitleText" Foreground="White" FontSize="13" FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="ArtistText" Foreground="#9A9A9A" FontSize="11"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Spans all columns with equal side margins, so it is centered on the notch itself. -->
+                    <!-- The host handles show/hide, leaving the text free for lyric animations. -->
+                    <Grid x:Name="MiniHost" Grid.Column="0" Grid.ColumnSpan="3" Margin="46,0" IsHitTestVisible="False">
+                        <TextBlock x:Name="MiniLine" Foreground="White" FontSize="14" FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
+                                   TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
+                    </Grid>
+
+                    <StackPanel x:Name="Controls" Grid.Column="2" Orientation="Horizontal"
+                                VerticalAlignment="Center" Opacity="0" IsHitTestVisible="False">
+                        <!-- Only visible when a newer release exists -->
+                        <Button x:Name="UpdateBtn" Style="{StaticResource IconButton}" Content="&#xE896;"
+                                Foreground="#1ED760" Visibility="Collapsed" Click="Update_Click" ToolTip="Update available" />
+                        <Button Style="{StaticResource IconButton}" Content="&#xE892;" Click="Prev_Click" />
+                        <Button x:Name="PlayBtn" Style="{StaticResource IconButton}" Content="&#xE769;" Click="PlayPause_Click" />
+                        <Button Style="{StaticResource IconButton}" Content="&#xE893;" Click="Next_Click" />
+                        <Button Style="{StaticResource IconButton}" Content="&#xE713;" Click="Settings_Click" ToolTip="Settings" />
+                        <Button x:Name="HideAppBtn" Style="{StaticResource IconButton}" Content="&#xE921;" Click="HideInApp_Click"
+                                ToolTip="Hide in the app in front (it comes back in other windows)" />
                     </StackPanel>
                 </Grid>
 
-                <!-- Spans all columns with equal side margins, so it is centered on the notch itself. -->
-                <!-- The host handles show/hide, leaving the text free for lyric animations. -->
-                <Grid x:Name="MiniHost" Grid.Column="0" Grid.ColumnSpan="3" Margin="46,0" IsHitTestVisible="False">
-                    <TextBlock x:Name="MiniLine" Foreground="White" FontSize="14" FontWeight="SemiBold"
-                               HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
+                <!-- Lyrics block (hover only) -->
+                <StackPanel x:Name="Lyrics" Grid.Row="1" Margin="0,4,0,8" Opacity="0" VerticalAlignment="Center">
+                    <TextBlock x:Name="PrevLine" Foreground="#66FFFFFF" FontSize="13" TextAlignment="Center"
                                TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
-                </Grid>
-
-                <StackPanel x:Name="Controls" Grid.Column="2" Orientation="Horizontal"
-                            VerticalAlignment="Center" Opacity="0" IsHitTestVisible="False">
-                    <Button Style="{StaticResource IconButton}" Content="&#xE892;" Click="Prev_Click" />
-                    <Button x:Name="PlayBtn" Style="{StaticResource IconButton}" Content="&#xE769;" Click="PlayPause_Click" />
-                    <Button Style="{StaticResource IconButton}" Content="&#xE893;" Click="Next_Click" />
-                    <Button Style="{StaticResource IconButton}" Content="&#xE713;" Click="Settings_Click" ToolTip="Settings" />
-                    <Button x:Name="HideAppBtn" Style="{StaticResource IconButton}" Content="&#xE921;" Click="HideInApp_Click"
-                            ToolTip="Hide in the app in front (it comes back in other windows)" />
+                    <TextBlock x:Name="CurrLine" Foreground="White" FontSize="17" FontWeight="Bold" TextAlignment="Center"
+                               HorizontalAlignment="Center" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Margin="0,2" />
+                    <TextBlock x:Name="NextLine" Foreground="#66FFFFFF" FontSize="13" TextAlignment="Center"
+                               TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
-            </Grid>
 
-            <!-- Lyrics block (hover only) -->
-            <StackPanel x:Name="Lyrics" Grid.Row="1" Margin="0,4,0,8" Opacity="0" VerticalAlignment="Center">
-                <TextBlock x:Name="PrevLine" Foreground="#66FFFFFF" FontSize="13" TextAlignment="Center"
-                           TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
-                <TextBlock x:Name="CurrLine" Foreground="White" FontSize="17" FontWeight="Bold" TextAlignment="Center"
-                           HorizontalAlignment="Center" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Margin="0,2" />
-                <TextBlock x:Name="NextLine" Foreground="#66FFFFFF" FontSize="13" TextAlignment="Center"
-                           TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
-            </StackPanel>
+                <!-- System info row (hover only; collapsed unless a stat is switched on) -->
+                <TextBlock x:Name="StatsText" Grid.Row="2" Height="22" FontSize="11" TextAlignment="Center"
+                           VerticalAlignment="Center" Foreground="#9A9A9A" Opacity="0"
+                           Visibility="Collapsed" IsHitTestVisible="False" />
 
-            <!-- Volume row (hover only): mute button | slider | percentage -->
-            <Grid x:Name="VolumeRow" Grid.Row="2" Height="22" Opacity="0" IsHitTestVisible="False">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+                <!-- Volume row (hover only): mute button | slider | percentage -->
+                <Grid x:Name="VolumeRow" Grid.Row="3" Height="22" Opacity="0" IsHitTestVisible="False">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
 
-                <Button x:Name="VolIcon" Grid.Column="0" Style="{StaticResource IconButton}"
-                        Width="26" Height="22" FontSize="13" Content="&#xE995;"
-                        ToolTip="Mute / unmute Spotify" Click="VolIcon_Click" />
+                    <Button x:Name="VolIcon" Grid.Column="0" Style="{StaticResource IconButton}"
+                            Width="26" Height="22" FontSize="13" Content="&#xE995;"
+                            ToolTip="Mute / unmute Spotify" Click="VolIcon_Click" />
 
-                <!-- Custom slider: transparent background so the whole row is grabbable. -->
-                <Grid x:Name="VolTrack" Grid.Column="1" Margin="6,0" Background="Transparent" Cursor="Hand"
-                      SizeChanged="VolTrack_SizeChanged"
-                      MouseLeftButtonDown="Vol_Down" MouseMove="Vol_Move" MouseLeftButtonUp="Vol_Up">
-                    <Border Height="4" CornerRadius="2" Background="#33FFFFFF" VerticalAlignment="Center" />
-                    <Border x:Name="VolFill" Height="4" CornerRadius="2" Background="White"
-                            VerticalAlignment="Center" HorizontalAlignment="Left" Width="0" />
-                    <Ellipse x:Name="VolThumb" Width="10" Height="10" Fill="White"
-                             VerticalAlignment="Center" HorizontalAlignment="Left" />
+                    <!-- Custom slider: transparent background so the whole row is grabbable. -->
+                    <Grid x:Name="VolTrack" Grid.Column="1" Margin="6,0" Background="Transparent" Cursor="Hand"
+                          SizeChanged="VolTrack_SizeChanged"
+                          MouseLeftButtonDown="Vol_Down" MouseMove="Vol_Move" MouseLeftButtonUp="Vol_Up">
+                        <Border Height="4" CornerRadius="2" Background="#33FFFFFF" VerticalAlignment="Center" />
+                        <Border x:Name="VolFill" Height="4" CornerRadius="2" Background="White"
+                                VerticalAlignment="Center" HorizontalAlignment="Left" Width="0" />
+                        <Ellipse x:Name="VolThumb" Width="10" Height="10" Fill="White"
+                                 VerticalAlignment="Center" HorizontalAlignment="Left" />
+                    </Grid>
+
+                    <TextBlock x:Name="VolText" Grid.Column="2" Width="36" Foreground="#9A9A9A" FontSize="11"
+                               TextAlignment="Right" VerticalAlignment="Center" />
                 </Grid>
-
-                <TextBlock x:Name="VolText" Grid.Column="2" Width="36" Foreground="#9A9A9A" FontSize="11"
-                           TextAlignment="Right" VerticalAlignment="Center" />
             </Grid>
-        </Grid>
         </Grid>
     </Border>
 </Window>

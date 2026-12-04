@@ -18,28 +18,28 @@ namespace NekNotch;
 public partial class MainWindow : Window
 {
     // ---- Tweakables -------------------------------------------------------
+
     /// <summary>Shift lyrics earlier (+) or later (-) in seconds if they feel out of sync.</summary>
     const double LyricOffsetSeconds = 0.25;
 
     /// <summary>The notch never grows taller than this (before the size scale) when fitting long lyrics.</summary>
     const double MaxNotchHeight = 420;
+
     // -----------------------------------------------------------------------
 
-    enum Mode { Idle, Compact, Expanded, Hidden, Peek }
+    enum Mode { Idle, Compact, Expanded, Hidden, Peek, Stats, Alert }
 
     GlobalSystemMediaTransportControlsSessionManager? _mgr;
     GlobalSystemMediaTransportControlsSession? _session;
     DispatcherTimer _timer = null!;
     DispatcherTimer _leaveTimer = null!;
     CancellationTokenSource? _cts;
-
     Mode _mode = (Mode)(-1);
     bool _hover, _playing, _hasTrack, _lyricsLoaded;
     string _title = "", _artist = "", _trackKey = "";
     List<LyricLine>? _lines;
     int _lastSig = -99;
     double _lineStart, _lineLength = 1, _karaoke = -1, _lastPos;
-
     readonly AppSettings _settings = AppSettings.Load();
     SettingsWindow? _settingsWindow;
     Mode? _preview; // forces a state while the settings window is open
@@ -83,6 +83,7 @@ public partial class MainWindow : Window
         _leaveTimer.Tick += (_, _) => { _leaveTimer.Stop(); if (_volDrag) return; _hover = false; ApplyMode(); };
 
         ApplyColors();
+        InitExtras();
         ApplyMode(force: true);
 
         try
@@ -125,6 +126,7 @@ public partial class MainWindow : Window
             catch { _fgName = null; }
         }
         if (_fgName == null) return;
+
         if (_lastApp != _fgName)
         {
             _lastApp = _fgName;
@@ -240,7 +242,6 @@ public partial class MainWindow : Window
             _lyricsLoaded = false;
             _lastSig = -99;
             _peakExpanded = _peakCompact = 0;
-
             _cts?.Cancel();
             _cts = new CancellationTokenSource();
             var ct = _cts.Token;
@@ -286,6 +287,7 @@ public partial class MainWindow : Window
     void Tick()
     {
         UpdateForegroundApp();
+
         bool playing = false;
         double pos = 0;
         var s = _session;
@@ -457,6 +459,7 @@ public partial class MainWindow : Window
         VolFill.Background = chrome;
         VolThumb.Fill = chrome;
         Resources["IconFg"] = chrome;
+        ApplyExtrasColors(chrome.Color);
     }
 
     // ---- Notch states & animation ----------------------------------------
@@ -464,10 +467,12 @@ public partial class MainWindow : Window
     void ApplyMode(bool force = false, int ms = 350)
     {
         Mode m = _preview ??
-                 (_settings.Hidden ? (_hover ? Mode.Peek : Mode.Hidden)
-                : (_hover && _hasTrack) ? Mode.Expanded
-                : (_hasTrack && _playing) ? Mode.Compact
-                : Mode.Idle);
+            (_alertActive ? Mode.Alert
+            : _settings.Hidden ? (_hover ? Mode.Peek : Mode.Hidden)
+            : (_hover && _hasTrack) ? Mode.Expanded
+            : (_hover && AnyStat) ? Mode.Stats
+            : (_hasTrack && _playing) ? Mode.Compact
+            : Mode.Idle);
         if (m == _mode && !force) return;
         _mode = m;
 
@@ -494,8 +499,10 @@ public partial class MainWindow : Window
         Anim(Controls, OpacityProperty, m == Mode.Expanded ? 1 : 0, 200);
         Anim(Lyrics, OpacityProperty, m == Mode.Expanded ? 1 : 0, 250);
         Anim(VolumeRow, OpacityProperty, m == Mode.Expanded ? 1 : 0, 250);
+        ApplyExtrasMode(m);
         Controls.IsHitTestVisible = m == Mode.Expanded;
         VolumeRow.IsHitTestVisible = m == Mode.Expanded;
+
         if (m == Mode.Expanded) RefreshVolume();
     }
 
@@ -516,7 +523,7 @@ public partial class MainWindow : Window
                 double needed = Content.Margin.Top + Content.Margin.Bottom
                               + 38 /* header */
                               + Lyrics.Margin.Top + Lyrics.Margin.Bottom + lyricsH
-                              + VolumeRow.Height
+                              + VolumeRow.Height + (AnyStat ? StatsText.Height : 0)
                               + 2;
                 _peakExpanded = Math.Max(_peakExpanded, needed);
                 return (w, Math.Min(MaxNotchHeight, Math.Max(_settings.ExpandedHeight, _peakExpanded)));
@@ -530,6 +537,10 @@ public partial class MainWindow : Window
                 _peakCompact = Math.Max(_peakCompact, needed);
                 return (w, Math.Min(MaxNotchHeight, Math.Max(_settings.CompactHeight, _peakCompact)));
             }
+            case Mode.Stats:
+                return (340, 46);
+            case Mode.Alert:
+                return (340, 48);
             case Mode.Hidden:
                 return (190, 6);
             default:
@@ -599,7 +610,6 @@ public partial class MainWindow : Window
     {
         _vol = v;
         _muted = muted;
-
         double w = VolTrack.ActualWidth;
         if (w > 10)
         {
@@ -609,7 +619,7 @@ public partial class MainWindow : Window
         }
         VolFill.Opacity = muted ? 0.4 : 1;
         VolText.Text = muted ? "Mute" : $"{Math.Round(v * 100)}%";
-        VolIcon.Content = muted || v <= 0 ? "\uE74F"   // mute
+        VolIcon.Content = muted || v <= 0 ? "\uE74F"      // mute
                         : v < 0.34 ? "\uE993"
                         : v < 0.67 ? "\uE994"
                         : "\uE995";
@@ -675,7 +685,6 @@ public partial class MainWindow : Window
     void Notch_Click(object sender, MouseButtonEventArgs e)
     {
         if (!_settings.Hidden) return;
-
         // Double-click to bring a hidden notch back (a single stray click does nothing).
         // Timed by hand: WPF's ClickCount is unreliable on this no-activate tool window.
         long now = Environment.TickCount64;
@@ -761,7 +770,7 @@ public partial class MainWindow : Window
         NotchScale.ScaleX = NotchScale.ScaleY = _settings.Scale;
         Width = Math.Max(_settings.CompactWidth, _settings.ExpandedWidth) * _settings.Scale + 20;
         Height = Math.Min(SystemParameters.PrimaryScreenHeight,
-                          Math.Max(MaxNotchHeight, Math.Max(_settings.CompactHeight, _settings.ExpandedHeight)) * _settings.Scale + 20);
+            Math.Max(MaxNotchHeight, Math.Max(_settings.CompactHeight, _settings.ExpandedHeight)) * _settings.Scale + 20);
         Left = (SystemParameters.PrimaryScreenWidth - Width) / 2;
     }
 

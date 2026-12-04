@@ -6,22 +6,62 @@ namespace NekNotch;
 /// <summary>User preferences, stored in %AppData%\NekNotch\settings.json.</summary>
 public class AppSettings
 {
+    public const string DefaultRainbow = "#FF6B6B,#FFD93D,#6BFF95,#4FD8FF,#B28DFF";
+
     public double CompactWidth { get; set; } = 360;
     public double CompactHeight { get; set; } = 54;
     public double ExpandedWidth { get; set; } = 460;
     public double ExpandedHeight { get; set; } = 160;
     public double Scale { get; set; } = 1.0;
     public bool Hidden { get; set; }
+
     /// <summary>Process names (e.g. "chrome") in which the notch stays hidden while that app is in front.</summary>
     public List<string> HiddenApps { get; set; } = new();
+
     public LyricAnimation Animation { get; set; } = LyricAnimation.SlideUp;
+
     /// <summary>Notch background colour as #RRGGBB.</summary>
     public string NotchColor { get; set; } = "#000000";
+
     /// <summary>Lyric text colour as #RRGGBB.</summary>
     public string LyricColor { get; set; } = "#FFFFFF";
 
+    // ---- Animation colours (used by the animations that paint their own colour) ----
+
+    /// <summary>Karaoke fill colour.</summary>
+    public string KaraokeColor { get; set; } = "#1ED760";
+    /// <summary>Glow animation colour.</summary>
+    public string GlowColor { get; set; } = "#4FD8FF";
+    /// <summary>Shimmer highlight colour.</summary>
+    public string ShimmerColor { get; set; } = "#FFFFFF";
+    /// <summary>Neon and Glitch colour.</summary>
+    public string NeonColor { get; set; } = "#FF2BD6";
+    /// <summary>Rainbow animation palette: two or more #RRGGBB colours separated by commas.</summary>
+    public string RainbowColors { get; set; } = DefaultRainbow;
+
+    // ---- Info shown when hovering the notch ----
+    public bool ShowCpu { get; set; }
+    public bool ShowRam { get; set; }
+    public bool ShowGpu { get; set; }
+    public bool ShowBattery { get; set; }
+
+    // ---- Low battery alert ----
+    public bool LowBatteryAlert { get; set; } = true;
+    public int LowBatteryThreshold { get; set; } = 20;
+
+    // ---- Updates ----
+    public bool AutoCheckUpdates { get; set; } = true;
+
     public static bool IsHex(string? s) =>
         s != null && System.Text.RegularExpressions.Regex.IsMatch(s, "^#[0-9A-Fa-f]{6}$");
+
+    /// <summary>True if <paramref name="s"/> is two or more comma-separated #RRGGBB colours.</summary>
+    public static bool IsPalette(string? s)
+    {
+        if (string.IsNullOrWhiteSpace(s)) return false;
+        var parts = s.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length >= 2 && parts.All(IsHex);
+    }
 
     static string FilePath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "NekNotch", "settings.json");
@@ -40,6 +80,12 @@ public class AppSettings
             if (!Enum.IsDefined(s.Animation)) s.Animation = LyricAnimation.SlideUp;
             if (!IsHex(s.NotchColor)) s.NotchColor = "#000000";
             if (!IsHex(s.LyricColor)) s.LyricColor = "#FFFFFF";
+            if (!IsHex(s.KaraokeColor)) s.KaraokeColor = "#1ED760";
+            if (!IsHex(s.GlowColor)) s.GlowColor = "#4FD8FF";
+            if (!IsHex(s.ShimmerColor)) s.ShimmerColor = "#FFFFFF";
+            if (!IsHex(s.NeonColor)) s.NeonColor = "#FF2BD6";
+            if (!IsPalette(s.RainbowColors)) s.RainbowColors = DefaultRainbow;
+            s.LowBatteryThreshold = Math.Clamp(s.LowBatteryThreshold, 5, 50);
             return s;
         }
         catch { return new AppSettings(); }

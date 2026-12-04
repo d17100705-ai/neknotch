@@ -1,0 +1,63 @@
+<Window x:Class="NekNotch.FeaturesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Nek Notch - Info, alerts &amp; colors"
+        Width="470" SizeToContent="Height" MaxHeight="820"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+        FontFamily="Segoe UI" FontSize="13">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20">
+
+            <!-- Info on the notch -->
+            <TextBlock Text="Info on the notch" FontSize="15" FontWeight="SemiBold" />
+            <TextBlock TextWrapping="Wrap" Foreground="Gray" Margin="0,2,0,8"
+                       Text="Hover the notch to see live system info. With no song playing, hovering shows only this info." />
+            <CheckBox x:Name="CpuBox" Content="CPU usage %" Margin="0,3" Click="Stat_Click" />
+            <CheckBox x:Name="RamBox" Content="RAM usage %" Margin="0,3" Click="Stat_Click" />
+            <CheckBox x:Name="GpuBox" Content="GPU usage %" Margin="0,3" Click="Stat_Click" />
+            <CheckBox x:Name="BatBox" Content="Battery %" Margin="0,3" Click="Stat_Click" />
+
+            <Separator Margin="0,14" />
+
+            <!-- Low battery -->
+            <TextBlock Text="Low battery alert" FontSize="15" FontWeight="SemiBold" />
+            <CheckBox x:Name="AlertBox" Content="Pop the notch open when the battery is low" Margin="0,8,0,4"
+                      Click="Alert_Click" />
+            <DockPanel Margin="0,4">
+                <TextBlock x:Name="ThresholdText" DockPanel.Dock="Right" Width="90" TextAlignment="Right"
+                           VerticalAlignment="Center" />
+                <Slider x:Name="ThresholdSlider" Minimum="5" Maximum="50" TickFrequency="5"
+                        IsSnapToTickEnabled="True" ValueChanged="Threshold_Changed" />
+            </DockPanel>
+            <Button Content="Test alert" HorizontalAlignment="Left" Padding="12,3" Margin="0,4,0,0"
+                    Click="TestAlert_Click" />
+
+            <Separator Margin="0,14" />
+
+            <!-- Animation colours -->
+            <TextBlock Text="Animation colors" FontSize="15" FontWeight="SemiBold" />
+            <TextBlock TextWrapping="Wrap" Foreground="Gray" Margin="0,2,0,0"
+                       Text="Colors the animations paint themselves. The plain lyric color is still in Settings." />
+            <StackPanel x:Name="ColorRows" />
+            <Button Content="Reset animation colors" HorizontalAlignment="Left" Padding="12,3" Margin="0,12,0,0"
+                    Click="ResetColors_Click" />
+
+            <Separator Margin="0,14" />
+
+            <!-- Updates -->
+            <TextBlock Text="Updates" FontSize="15" FontWeight="SemiBold" />
+            <TextBlock x:Name="VersionText" Margin="0,6,0,0" />
+            <TextBlock x:Name="StatusText" Foreground="Gray" TextWrapping="Wrap" Margin="0,2,0,6" />
+            <CheckBox x:Name="AutoUpdateBox" Content="Check for updates automatically" Margin="0,2,0,8"
+                      Click="AutoUpdate_Click" />
+            <StackPanel Orientation="Horizontal">
+                <Button x:Name="CheckBtn" Content="Check now" Padding="12,3" Click="Check_Click" />
+                <Button x:Name="InstallBtn" Content="Install update" Padding="12,3" Margin="8,0,0,0"
+                        Visibility="Collapsed" Click="Install_Click" />
+            </StackPanel>
+
+            <Button Content="Done" HorizontalAlignment="Right" Padding="22,4" Margin="0,18,0,0"
+                    IsDefault="True" Click="Done_Click" />
+        </StackPanel>
+    </ScrollViewer>
+</Window>
