@@ -56,6 +56,8 @@ public partial class FeaturesWindow : Window
         LightSlider.Value = _s.SideLightIntensity;
         LightText.Text = $"Brightness {_s.SideLightIntensity}%";
         LightSyncBox.IsChecked = _s.SideLightSync;
+        LightAnimBox.SelectedIndex = (int)_s.SideLightAnimation;
+        LightAnimBox.IsEnabled = !_s.SideLightSync;
         AlertBox.IsChecked = _s.LowBatteryAlert;
         ThresholdSlider.Value = _s.LowBatteryThreshold;
         ThresholdSlider.IsEnabled = _s.LowBatteryAlert;
@@ -80,6 +82,14 @@ public partial class FeaturesWindow : Window
     void Lights_Click(object sender, RoutedEventArgs e)
     {
         _s.SideLightSync = LightSyncBox.IsChecked == true;
+        LightAnimBox.IsEnabled = !_s.SideLightSync;
+        _host.ExtrasChanged();
+    }
+
+    void LightAnim_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading || LightAnimBox.SelectedIndex < 0) return;
+        _s.SideLightAnimation = (LightAnim)LightAnimBox.SelectedIndex;
         _host.ExtrasChanged();
     }
 

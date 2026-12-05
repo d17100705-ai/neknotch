@@ -3,6 +3,9 @@ using System.Text.Json;
 
 namespace NekNotch;
 
+/// <summary>Animations for the lights under the notch (when not synced to the music).</summary>
+public enum LightAnim { Running, Bounce, Breathing, Wave, Sparkle, Rainbow }
+
 /// <summary>User preferences, stored in %AppData%\NekNotch\settings.json.</summary>
 public class AppSettings
 {
@@ -44,6 +47,8 @@ public class AppSettings
     public int SideLightIntensity { get; set; } = 70;
     /// <summary>Side light colour as #RRGGBB.</summary>
     public string SideLightColor { get; set; } = "#FF6BB5";
+    /// <summary>Animation of the lights when they are not synced to the music.</summary>
+    public LightAnim SideLightAnimation { get; set; } = LightAnim.Running;
     /// <summary>True: the lights pulse with the sound being played. False: a slow steady pulse.</summary>
     public bool SideLightSync { get; set; } = true;
 
@@ -92,6 +97,7 @@ public class AppSettings
             if (!IsHex(s.GlowColor)) s.GlowColor = "#4FD8FF";
             if (!IsHex(s.SideLightColor)) s.SideLightColor = "#FF6BB5";
             s.SideLightIntensity = Math.Clamp(s.SideLightIntensity, 0, 100);
+            if (!Enum.IsDefined(s.SideLightAnimation)) s.SideLightAnimation = LightAnim.Running;
             if (!IsHex(s.ShimmerColor)) s.ShimmerColor = "#FFFFFF";
             if (!IsHex(s.NeonColor)) s.NeonColor = "#FF2BD6";
             if (!IsPalette(s.RainbowColors)) s.RainbowColors = DefaultRainbow;

@@ -39,13 +39,24 @@
             <TextBlock TextWrapping="Wrap" Foreground="Gray" Margin="0,2,0,6"
                        Text="Lights around the notch. Synced: reacts to the bass of the music. A light in the middle splits to both sides on every kick. Not synced: a glowing light runs around the notch. 0% turns it off." />
             <DockPanel Margin="0,4">
-                <TextBlock x:Name="LightText" DockPanel.Dock="Right" Width="90" TextAlignment="Right"
+                <TextBlock x:Name="LightText" DockPanel.Dock="Right" Width="120" TextAlignment="Right"
                            VerticalAlignment="Center" />
                 <Slider x:Name="LightSlider" Minimum="0" Maximum="100" TickFrequency="5"
                         IsSnapToTickEnabled="True" ValueChanged="LightLevel_Changed" />
             </DockPanel>
             <CheckBox x:Name="LightSyncBox" Margin="0,6,0,3" Click="Lights_Click"
-                      Content="Sync to the music (off = running light)" />
+                      Content="Sync to the music (reacts to the bass)" />
+            <DockPanel Margin="0,6,0,2">
+                <TextBlock Text="Animation (when not synced)" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <ComboBox x:Name="LightAnimBox" SelectionChanged="LightAnim_Changed">
+                    <ComboBoxItem Content="Running light" />
+                    <ComboBoxItem Content="Bounce" />
+                    <ComboBoxItem Content="Breathing" />
+                    <ComboBoxItem Content="Wave" />
+                    <ComboBoxItem Content="Sparkle" />
+                    <ComboBoxItem Content="Rainbow" />
+                </ComboBox>
+            </DockPanel>
             <StackPanel x:Name="LightRows" />
 
             <Separator Margin="0,14" />
