@@ -29,6 +29,17 @@ public partial class MainWindow
     /// <summary>The CPU/RAM/GPU row inside the expanded notch is only shown when nothing is playing.</summary>
     bool StatsInExpanded => AnyStat && !_playing;
 
+    /// <summary>Width of the idle notch: wide enough for the enabled stats when nothing is playing.</summary>
+    double IdleWidth
+    {
+        get
+        {
+            if (!AnyStat) return 190;
+            int n = (_settings.ShowCpu ? 1 : 0) + (_settings.ShowRam ? 1 : 0) + (_settings.ShowGpu ? 1 : 0) + (_settings.ShowBattery ? 1 : 0);
+            return Math.Max(190, 70 + 84 * n);
+        }
+    }
+
     internal UpdateInfo? PendingUpdate => _updater.Available;
     internal string UpdateStatus => _updater.Status;
 
@@ -72,17 +83,17 @@ public partial class MainWindow
     {
         StatsText.Visibility = StatsInExpanded ? Visibility.Visible : Visibility.Collapsed;
         Anim(StatsText, OpacityProperty, m == Mode.Expanded && StatsInExpanded ? 1 : 0, 250);
-        Anim(StatsOnly, OpacityProperty, m == Mode.Stats ? 1 : 0, 200);
+        Anim(StatsOnly, OpacityProperty, (m == Mode.Stats || (m == Mode.Idle && AnyStat)) ? 1 : 0, 200);
         Anim(AlertHost, OpacityProperty, m == Mode.Alert ? 1 : 0, 200);
         // Deferred, because StatsTick can raise a battery alert, which calls ApplyMode again.
-        if (m is Mode.Expanded or Mode.Stats) Dispatcher.BeginInvoke(new Action(StatsTick));
+        if (m is Mode.Expanded or Mode.Stats or Mode.Idle) Dispatcher.BeginInvoke(new Action(StatsTick));
     }
 
     // ---- Live stats -------------------------------------------------------
 
     void StatsTick()
     {
-        bool showing = AnyStat && (_mode == Mode.Stats || (_mode == Mode.Expanded && StatsInExpanded));
+        bool showing = AnyStat && (_mode is Mode.Stats or Mode.Idle || (_mode == Mode.Expanded && StatsInExpanded));
         if (!showing && !_settings.LowBatteryAlert) return;
 
         _stats.Update();
@@ -290,6 +301,7 @@ public partial class MainWindow
         if (!AnyStat) { StatsText.Inlines.Clear(); StatsOnly.Inlines.Clear(); }
         _peakExpanded = 0;
         ApplyColors(); // also pushes the animation colours
+        if (!showExpanded) ApplyMode(force: true); // resizes the idle notch when stats are switched on/off
 
         if (showExpanded) PreviewSize(true);
         else if (replay) ReplayLine();

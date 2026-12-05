@@ -546,7 +546,7 @@ public partial class MainWindow : Window
             case Mode.Hidden:
                 return (190, 6);
             default:
-                return (190, 30);
+                return (IdleWidth, 30);
         }
     }
 
