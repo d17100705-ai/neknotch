@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Reflection;
@@ -27,11 +28,41 @@ public sealed class UpdateChecker
     }
 
     /// <summary>The version of the running app.</summary>
-    public static Version Current { get; } = Assembly.GetEntryAssembly()?.GetName().Version ?? new Version(1, 0, 0);
+    public static Version Current { get; } = DetectCurrent();
+
+    /// <summary>Reads the installed version from every place it is stored and uses the highest one.</summary>
+    static Version DetectCurrent()
+    {
+        var found = new List<Version>();
+
+        static Version? Clean(string? s)
+        {
+            if (string.IsNullOrWhiteSpace(s)) return null;
+            s = s.Trim().TrimStart('v', 'V');
+            int cut = s.IndexOfAny(new[] { '-', '+', ' ' });
+            if (cut >= 0) s = s[..cut];
+            return Version.TryParse(s, out var v) ? v : null;
+        }
+
+        try { if (Assembly.GetEntryAssembly()?.GetName().Version is Version a) found.Add(a); } catch { }
+        try
+        {
+            var path = Environment.ProcessPath;
+            if (!string.IsNullOrEmpty(path))
+            {
+                var fi = FileVersionInfo.GetVersionInfo(path);
+                if (Clean(fi.FileVersion) is Version f) found.Add(f);
+                if (Clean(fi.ProductVersion) is Version p) found.Add(p);
+            }
+        }
+        catch { }
+
+        return found.Count > 0 ? found.Max()! : new Version(1, 0, 0);
+    }
 
     public static string Fmt(Version v) => $"{v.Major}.{v.Minor}.{Math.Max(0, v.Build)}";
 
-    static Version Norm(Version v) => new(v.Major, v.Minor, Math.Max(0, v.Build), Math.Max(0, v.Revision));
+    static Version Norm(Version v) => new(v.Major, v.Minor, Math.Max(0, v.Build));
 
     /// <summary>Set when a newer release exists.</summary>
     public UpdateInfo? Available { get; private set; }
@@ -95,12 +126,12 @@ public sealed class UpdateChecker
             if (Norm(latest) > Norm(Current))
             {
                 Available = new UpdateInfo(latest, tag, page, assetName, assetUrl);
-                Status = $"Update v{Fmt(latest)} is available.";
+                Status = $"Update v{Fmt(latest)} is available (installed v{Fmt(Current)}).";
             }
             else
             {
                 Available = null;
-                Status = $"You're up to date (v{Fmt(Current)}).";
+                Status = $"You're up to date (installed v{Fmt(Current)}, latest release v{Fmt(latest)}).";
             }
             return Available;
         }

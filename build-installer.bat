@@ -1,4 +1,20 @@
 @echo off
+set CURVER=
+for /f "usebackq delims=" %%v in (`powershell -NoProfile -Command "([xml](Get-Content NekNotch.csproj)).Project.PropertyGroup.Version | Where-Object { $_ }"`) do set CURVER=%%v
+if not defined CURVER set CURVER=1.0.0
+echo Current version in NekNotch.csproj: %CURVER%
+set NEWVER=
+set /p NEWVER=Enter the new version (e.g. 2.1.0) or press Enter to keep %CURVER%: 
+if defined NEWVER (
+  echo %NEWVER%| findstr /r /x "[0-9]*\.[0-9]*\.[0-9]*" >nul
+  if errorlevel 1 (
+    echo "%NEWVER%" is not a valid version. Use the form 1.2.3
+    goto fail
+  )
+  powershell -NoProfile -Command "(Get-Content NekNotch.csproj -Raw) -replace '<Version>.*?</Version>','<Version>%NEWVER%</Version>' | Set-Content NekNotch.csproj -NoNewline"
+  echo Version set to %NEWVER%. Use the GitHub release tag v%NEWVER%
+)
+
 echo Closing Nek Notch if it is running...
 taskkill /f /im NekNotch.exe >nul 2>&1
 
