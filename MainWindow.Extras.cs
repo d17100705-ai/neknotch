@@ -26,6 +26,9 @@ public partial class MainWindow
 
     bool AnyStat => _settings.ShowCpu || _settings.ShowRam || _settings.ShowGpu || _settings.ShowBattery;
 
+    /// <summary>The CPU/RAM/GPU row inside the expanded notch is only shown when nothing is playing.</summary>
+    bool StatsInExpanded => AnyStat && !_playing;
+
     internal UpdateInfo? PendingUpdate => _updater.Available;
     internal string UpdateStatus => _updater.Status;
 
@@ -33,7 +36,7 @@ public partial class MainWindow
 
     void InitExtras()
     {
-        StatsText.Visibility = AnyStat ? Visibility.Visible : Visibility.Collapsed;
+        StatsText.Visibility = StatsInExpanded ? Visibility.Visible : Visibility.Collapsed;
 
         _statsTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _statsTimer.Tick += (_, _) => StatsTick();
@@ -67,7 +70,8 @@ public partial class MainWindow
     /// <summary>Fades the extra elements in/out to match the notch state.</summary>
     void ApplyExtrasMode(Mode m)
     {
-        Anim(StatsText, OpacityProperty, m == Mode.Expanded && AnyStat ? 1 : 0, 250);
+        StatsText.Visibility = StatsInExpanded ? Visibility.Visible : Visibility.Collapsed;
+        Anim(StatsText, OpacityProperty, m == Mode.Expanded && StatsInExpanded ? 1 : 0, 250);
         Anim(StatsOnly, OpacityProperty, m == Mode.Stats ? 1 : 0, 200);
         Anim(AlertHost, OpacityProperty, m == Mode.Alert ? 1 : 0, 200);
         // Deferred, because StatsTick can raise a battery alert, which calls ApplyMode again.
@@ -78,7 +82,7 @@ public partial class MainWindow
 
     void StatsTick()
     {
-        bool showing = AnyStat && _mode is Mode.Expanded or Mode.Stats;
+        bool showing = AnyStat && (_mode == Mode.Stats || (_mode == Mode.Expanded && StatsInExpanded));
         if (!showing && !_settings.LowBatteryAlert) return;
 
         _stats.Update();
@@ -282,7 +286,7 @@ public partial class MainWindow
     /// <summary>Called by the Features window whenever a value changes, so the notch updates live.</summary>
     internal void ExtrasChanged(bool replay = false, bool showExpanded = false)
     {
-        StatsText.Visibility = AnyStat ? Visibility.Visible : Visibility.Collapsed;
+        StatsText.Visibility = StatsInExpanded ? Visibility.Visible : Visibility.Collapsed;
         if (!AnyStat) { StatsText.Inlines.Clear(); StatsOnly.Inlines.Clear(); }
         _peakExpanded = 0;
         ApplyColors(); // also pushes the animation colours

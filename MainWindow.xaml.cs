@@ -309,7 +309,9 @@ public partial class MainWindow : Window
         {
             _playing = playing;
             PlayBtn.Content = playing ? "\uE769" : "\uE768";
-            ApplyMode();
+            // The stats row appears/disappears with playback, so re-layout when expanded.
+            if (_mode == Mode.Expanded) { _peakExpanded = 0; ApplyMode(force: true); }
+            else ApplyMode();
         }
 
         UpdateLyrics(pos + LyricOffsetSeconds);
@@ -523,7 +525,7 @@ public partial class MainWindow : Window
                 double needed = Content.Margin.Top + Content.Margin.Bottom
                               + 38 /* header */
                               + Lyrics.Margin.Top + Lyrics.Margin.Bottom + lyricsH
-                              + VolumeRow.Height + (AnyStat ? StatsText.Height : 0)
+                              + VolumeRow.Height + (StatsInExpanded ? StatsText.Height : 0)
                               + 2;
                 _peakExpanded = Math.Max(_peakExpanded, needed);
                 return (w, Math.Min(MaxNotchHeight, Math.Max(_settings.ExpandedHeight, _peakExpanded)));

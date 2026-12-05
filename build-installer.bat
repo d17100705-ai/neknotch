@@ -19,7 +19,12 @@ if not defined ISCC (
   goto fail
 )
 
-%ISCC% installer\NekNotch.iss
+set APPVER=
+for /f "usebackq delims=" %%v in (`powershell -NoProfile -Command "([xml](Get-Content NekNotch.csproj)).Project.PropertyGroup.Version | Where-Object { $_ }"`) do set APPVER=%%v
+if not defined APPVER set APPVER=1.0.0
+echo Version: %APPVER%
+
+%ISCC% /DMyAppVersion=%APPVER% installer\NekNotch.iss
 if errorlevel 1 goto fail
 
 echo.

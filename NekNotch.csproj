@@ -9,6 +9,7 @@
     <AssemblyName>NekNotch</AssemblyName>
     <RootNamespace>NekNotch</RootNamespace>
     <ApplicationIcon>icon.ico</ApplicationIcon>
+    <Version>2.0.0</Version>
   </PropertyGroup>
 
 </Project>
