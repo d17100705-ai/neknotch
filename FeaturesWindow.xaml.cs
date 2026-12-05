@@ -30,6 +30,9 @@ public partial class FeaturesWindow : Window
         _s = settings;
         InitializeComponent();
 
+        AddColorRow("Side light color", "Color of the glow around the notch",
+            () => _s.SideLightColor, c => _s.SideLightColor = c, LightRows);
+
         AddColorRow("Karaoke fill", "Color that fills the line as it is sung",
             () => _s.KaraokeColor, c => _s.KaraokeColor = c);
         AddColorRow("Glow", "Color of the Glow animation",
@@ -50,6 +53,9 @@ public partial class FeaturesWindow : Window
         RamBox.IsChecked = _s.ShowRam;
         GpuBox.IsChecked = _s.ShowGpu;
         BatBox.IsChecked = _s.ShowBattery;
+        LightSlider.Value = _s.SideLightIntensity;
+        LightText.Text = $"Brightness {_s.SideLightIntensity}%";
+        LightSyncBox.IsChecked = _s.SideLightSync;
         AlertBox.IsChecked = _s.LowBatteryAlert;
         ThresholdSlider.Value = _s.LowBatteryThreshold;
         ThresholdSlider.IsEnabled = _s.LowBatteryAlert;
@@ -69,6 +75,20 @@ public partial class FeaturesWindow : Window
         _s.ShowGpu = GpuBox.IsChecked == true;
         _s.ShowBattery = BatBox.IsChecked == true;
         _host.ExtrasChanged(showExpanded: true);
+    }
+
+    void Lights_Click(object sender, RoutedEventArgs e)
+    {
+        _s.SideLightSync = LightSyncBox.IsChecked == true;
+        _host.ExtrasChanged();
+    }
+
+    void LightLevel_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_loading) return;
+        _s.SideLightIntensity = (int)LightSlider.Value;
+        LightText.Text = $"Brightness {_s.SideLightIntensity}%";
+        _host.ExtrasChanged();
     }
 
     void Alert_Click(object sender, RoutedEventArgs e)
@@ -96,7 +116,7 @@ public partial class FeaturesWindow : Window
         catch { return Brushes.Transparent; }
     }
 
-    void AddColorRow(string label, string hint, Func<string> get, Action<string> set)
+    void AddColorRow(string label, string hint, Func<string> get, Action<string> set, Panel? into = null)
     {
         var header = new DockPanel { Margin = new Thickness(0, 10, 0, 4), ToolTip = hint };
         var hex = new TextBox
@@ -135,8 +155,8 @@ public partial class FeaturesWindow : Window
             swatches.Children.Add(b);
         }
 
-        ColorRows.Children.Add(header);
-        ColorRows.Children.Add(swatches);
+        (into ?? ColorRows).Children.Add(header);
+        (into ?? ColorRows).Children.Add(swatches);
 
         _refreshers.Add(() =>
         {

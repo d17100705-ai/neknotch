@@ -34,6 +34,7 @@
         </Style>
     </Window.Resources>
 
+    <Grid>
     <!-- The notch. The window itself is transparent (and click-through) around it. -->
     <Border x:Name="Notch" Background="Black" CornerRadius="0,0,24,24"
             Width="190" Height="30"
@@ -176,4 +177,12 @@
             </Grid>
         </Grid>
     </Border>
+    <!-- Side lights: drawn on top of the notch, same size and scale. Shapes are added in code (MainWindow.Lights.cs). -->
+    <Grid x:Name="LightHost" IsHitTestVisible="False"
+          HorizontalAlignment="Center" VerticalAlignment="Top"
+          Width="{Binding Width, ElementName=Notch}" Height="{Binding Height, ElementName=Notch}"
+          LayoutTransform="{Binding LayoutTransform, ElementName=Notch}">
+        <Canvas x:Name="LightCanvas" />
+    </Grid>
+    </Grid>
 </Window>

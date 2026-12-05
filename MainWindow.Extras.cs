@@ -303,6 +303,7 @@ public partial class MainWindow
         ApplyColors(); // also pushes the animation colours
         if (!showExpanded) ApplyMode(force: true); // resizes the idle notch when stats are switched on/off
 
+        ApplyLights();
         if (showExpanded) PreviewSize(true);
         else if (replay) ReplayLine();
     }

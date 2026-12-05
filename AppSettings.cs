@@ -39,6 +39,14 @@ public class AppSettings
     /// <summary>Rainbow animation palette: two or more #RRGGBB colours separated by commas.</summary>
     public string RainbowColors { get; set; } = DefaultRainbow;
 
+    // ---- Side lights (soft glow around the notch) ----
+    /// <summary>Brightness of the side lights, 0 (off) to 100.</summary>
+    public int SideLightIntensity { get; set; } = 70;
+    /// <summary>Side light colour as #RRGGBB.</summary>
+    public string SideLightColor { get; set; } = "#FF6BB5";
+    /// <summary>True: the lights pulse with the sound being played. False: a slow steady pulse.</summary>
+    public bool SideLightSync { get; set; } = true;
+
     // ---- Info shown when hovering the notch ----
     public bool ShowCpu { get; set; }
     public bool ShowRam { get; set; }
@@ -82,6 +90,8 @@ public class AppSettings
             if (!IsHex(s.LyricColor)) s.LyricColor = "#FFFFFF";
             if (!IsHex(s.KaraokeColor)) s.KaraokeColor = "#1ED760";
             if (!IsHex(s.GlowColor)) s.GlowColor = "#4FD8FF";
+            if (!IsHex(s.SideLightColor)) s.SideLightColor = "#FF6BB5";
+            s.SideLightIntensity = Math.Clamp(s.SideLightIntensity, 0, 100);
             if (!IsHex(s.ShimmerColor)) s.ShimmerColor = "#FFFFFF";
             if (!IsHex(s.NeonColor)) s.NeonColor = "#FF2BD6";
             if (!IsPalette(s.RainbowColors)) s.RainbowColors = DefaultRainbow;

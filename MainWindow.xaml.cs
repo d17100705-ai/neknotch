@@ -84,6 +84,7 @@ public partial class MainWindow : Window
 
         ApplyColors();
         InitExtras();
+        InitLights();
         ApplyMode(force: true);
 
         try
@@ -770,9 +771,9 @@ public partial class MainWindow : Window
     void FitWindow()
     {
         NotchScale.ScaleX = NotchScale.ScaleY = _settings.Scale;
-        Width = Math.Max(_settings.CompactWidth, _settings.ExpandedWidth) * _settings.Scale + 20;
+        Width = Math.Max(_settings.CompactWidth, _settings.ExpandedWidth) * _settings.Scale + 80;
         Height = Math.Min(SystemParameters.PrimaryScreenHeight,
-            Math.Max(MaxNotchHeight, Math.Max(_settings.CompactHeight, _settings.ExpandedHeight)) * _settings.Scale + 20);
+            Math.Max(MaxNotchHeight, Math.Max(_settings.CompactHeight, _settings.ExpandedHeight)) * _settings.Scale + 60);
         Left = (SystemParameters.PrimaryScreenWidth - Width) / 2;
     }
 
