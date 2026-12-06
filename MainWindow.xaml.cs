@@ -53,6 +53,10 @@ public partial class MainWindow : Window
     double _vol = 0.5;
     int _tickCount;
 
+    // Progress bar
+    bool _progDrag;
+    double _pos, _dur;
+
     public MainWindow()
     {
         InitializeComponent();
@@ -290,7 +294,7 @@ public partial class MainWindow : Window
         UpdateForegroundApp();
 
         bool playing = false;
-        double pos = 0;
+        double pos = 0, dur = 0;
         var s = _session;
         if (s != null)
         {
@@ -302,6 +306,8 @@ public partial class MainWindow : Window
                 pos = tl.Position.TotalSeconds;
                 if (playing) pos += (DateTimeOffset.Now - tl.LastUpdatedTime).TotalSeconds;
                 if (pos < 0) pos = 0;
+                dur = (tl.EndTime - tl.StartTime).TotalSeconds;
+                if (dur > 0 && pos > dur) pos = dur;
             }
             catch { }
         }
@@ -314,6 +320,10 @@ public partial class MainWindow : Window
             if (_mode == Mode.Expanded) { _peakExpanded = 0; ApplyMode(force: true); }
             else ApplyMode();
         }
+
+        _pos = pos;
+        _dur = dur;
+        if (_mode == Mode.Expanded && !_progDrag) SetProgressUi(pos, dur);
 
         UpdateLyrics(pos + LyricOffsetSeconds);
         _lastPos = pos + LyricOffsetSeconds;
@@ -460,6 +470,7 @@ public partial class MainWindow : Window
         TitleText.Foreground = chrome;
         PeekText.Foreground = chrome;
         VolFill.Background = chrome;
+        ProgFill.Background = chrome;
         VolThumb.Fill = chrome;
         Resources["IconFg"] = chrome;
         ApplyExtrasColors(chrome.Color);
@@ -502,11 +513,13 @@ public partial class MainWindow : Window
         Anim(Controls, OpacityProperty, m == Mode.Expanded ? 1 : 0, 200);
         Anim(Lyrics, OpacityProperty, m == Mode.Expanded ? 1 : 0, 250);
         Anim(VolumeRow, OpacityProperty, m == Mode.Expanded ? 1 : 0, 250);
+        Anim(ProgressRow, OpacityProperty, m == Mode.Expanded ? 1 : 0, 250);
         ApplyExtrasMode(m);
         Controls.IsHitTestVisible = m == Mode.Expanded;
         VolumeRow.IsHitTestVisible = m == Mode.Expanded;
+        ProgressRow.IsHitTestVisible = m == Mode.Expanded;
 
-        if (m == Mode.Expanded) RefreshVolume();
+        if (m == Mode.Expanded) { RefreshVolume(); SetProgressUi(_pos, _dur); }
     }
 
     // ---- Auto-fit: grow the notch when the lyrics need more room ---------
@@ -526,7 +539,7 @@ public partial class MainWindow : Window
                 double needed = Content.Margin.Top + Content.Margin.Bottom
                               + 38 /* header */
                               + Lyrics.Margin.Top + Lyrics.Margin.Bottom + lyricsH
-                              + VolumeRow.Height + (StatsInExpanded ? StatsText.Height : 0)
+                              + ProgressRow.Height + VolumeRow.Height + (StatsInExpanded ? StatsText.Height : 0)
                               + 2;
                 _peakExpanded = Math.Max(_peakExpanded, needed);
                 return (w, Math.Min(MaxNotchHeight, Math.Max(_settings.ExpandedHeight, _peakExpanded)));
@@ -600,6 +613,60 @@ public partial class MainWindow : Window
         _leaveTimer.Start();
     }
 
+    // ---- Progress bar -----------------------------------------------------
+
+    static string Fmt(double sec)
+    {
+        if (sec < 0 || double.IsNaN(sec)) sec = 0;
+        var t = TimeSpan.FromSeconds(sec);
+        return t.TotalHours >= 1 ? $"{(int)t.TotalHours}:{t.Minutes:00}:{t.Seconds:00}" : $"{t.Minutes}:{t.Seconds:00}";
+    }
+
+    void SetProgressUi(double pos, double dur)
+    {
+        double w = ProgTrack.ActualWidth;
+        double frac = dur > 0 ? Math.Clamp(pos / dur, 0, 1) : 0;
+        if (w > 0) ProgFill.Width = w * frac;
+        PosText.Text = Fmt(pos);
+        DurText.Text = dur > 0 ? Fmt(dur) : "--:--";
+    }
+
+    void ProgTrack_SizeChanged(object sender, SizeChangedEventArgs e) => SetProgressUi(_pos, _dur);
+
+    double ProgFractionFromMouse(System.Windows.Input.MouseEventArgs e)
+    {
+        double w = ProgTrack.ActualWidth;
+        return w <= 0 ? 0 : Math.Clamp(e.GetPosition(ProgTrack).X / w, 0, 1);
+    }
+
+    void Prog_Down(object sender, MouseButtonEventArgs e)
+    {
+        if (_dur <= 0) return;
+        _progDrag = true;
+        ProgTrack.CaptureMouse();
+        SetProgressUi(ProgFractionFromMouse(e) * _dur, _dur);
+        e.Handled = true;
+    }
+
+    void Prog_Move(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (_progDrag) SetProgressUi(ProgFractionFromMouse(e) * _dur, _dur);
+    }
+
+    async void Prog_Up(object sender, MouseButtonEventArgs e)
+    {
+        if (!_progDrag) return;
+        _progDrag = false;
+        ProgTrack.ReleaseMouseCapture();
+        e.Handled = true;
+        double target = ProgFractionFromMouse(e) * _dur;
+        _pos = target;
+        SetProgressUi(target, _dur);
+        try { if (_session != null) await _session.TryChangePlaybackPositionAsync((long)(target * 10_000_000)); }
+        catch { }
+        if (!Notch.IsMouseOver) { _leaveTimer.Stop(); _leaveTimer.Start(); }
+    }
+
     // ---- Volume -----------------------------------------------------------
 
     void RefreshVolume()
@@ -614,11 +681,11 @@ public partial class MainWindow : Window
         _vol = v;
         _muted = muted;
         double w = VolTrack.ActualWidth;
-        if (w > 10)
+        if (w > 11)
         {
-            double x = v * (w - 10);
+            double x = v * (w - 11);
             VolThumb.Margin = new Thickness(x, 0, 0, 0);
-            VolFill.Width = x + 5;
+            VolFill.Width = x + 5.5;
         }
         VolFill.Opacity = muted ? 0.4 : 1;
         VolText.Text = muted ? "Mute" : $"{Math.Round(v * 100)}%";
@@ -633,8 +700,8 @@ public partial class MainWindow : Window
     void SetVolumeFromMouse(System.Windows.Input.MouseEventArgs e)
     {
         double w = VolTrack.ActualWidth;
-        if (w <= 10) return;
-        double v = Math.Clamp((e.GetPosition(VolTrack).X - 5) / (w - 10), 0, 1);
+        if (w <= 11) return;
+        double v = Math.Clamp((e.GetPosition(VolTrack).X - 5.5) / (w - 11), 0, 1);
         SpotifyVolume.Set(v);
         SetVolumeUi(v, false);
     }

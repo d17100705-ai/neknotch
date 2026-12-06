@@ -19,6 +19,17 @@
 
             <Separator Margin="0,14" />
 
+            <!-- Message notifications -->
+            <TextBlock Text="Message notifications" FontSize="15" FontWeight="SemiBold" />
+            <CheckBox x:Name="MsgBox" Content="Show the sender's name when a message arrives (Messenger, Discord, ...)"
+                      Margin="0,8,0,4" Click="Msg_Click" />
+            <CheckBox x:Name="AllAppsBox" Content="Show notifications from all apps (off: only browsers and chat apps)"
+                      Margin="0,4" Click="AllApps_Click" />
+            <Button Content="Test message" HorizontalAlignment="Left" Padding="12,3" Margin="0,4,0,0"
+                    Click="TestMsg_Click" />
+
+            <Separator Margin="0,14" />
+
             <!-- Low battery -->
             <TextBlock Text="Low battery alert" FontSize="15" FontWeight="SemiBold" />
             <CheckBox x:Name="AlertBox" Content="Pop the notch open when the battery is low" Margin="0,8,0,4"

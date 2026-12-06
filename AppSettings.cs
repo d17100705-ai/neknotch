@@ -62,6 +62,11 @@ public class AppSettings
     public bool LowBatteryAlert { get; set; } = true;
     public int LowBatteryThreshold { get; set; } = 20;
 
+    // ---- Message notifications (Messenger etc.) ----
+    public bool MessageAlerts { get; set; } = true;
+    /// <summary>True: notifications from every app pop the notch. False: only browsers and chat apps.</summary>
+    public bool AllNotifications { get; set; } = true;
+
     // ---- Updates ----
     public bool AutoCheckUpdates { get; set; } = true;
 

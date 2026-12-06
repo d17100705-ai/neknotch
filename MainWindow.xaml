@@ -75,6 +75,7 @@
                 <TextBlock x:Name="AlertIcon" FontFamily="Segoe MDL2 Assets" FontSize="18" Foreground="#FFB84D"
                            VerticalAlignment="Center" Margin="0,0,10,0" />
                 <TextBlock x:Name="AlertText" Foreground="White" FontSize="14" FontWeight="SemiBold"
+                           MaxWidth="280" TextTrimming="CharacterEllipsis"
                            VerticalAlignment="Center" />
             </StackPanel>
 
@@ -82,6 +83,7 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
@@ -124,6 +126,8 @@
                         <!-- Only visible when a newer release exists -->
                         <Button x:Name="UpdateBtn" Style="{StaticResource IconButton}" Content="&#xE896;"
                                 Foreground="#1ED760" Visibility="Collapsed" Click="Update_Click" ToolTip="Update available" />
+                        <Button Style="{StaticResource IconButton}" Content="&#xE7E7;" Click="Notify_Click"
+                                ToolTip="Show latest notification" />
                         <Button Style="{StaticResource IconButton}" Content="&#xE892;" Click="Prev_Click" />
                         <Button x:Name="PlayBtn" Style="{StaticResource IconButton}" Content="&#xE769;" Click="PlayPause_Click" />
                         <Button Style="{StaticResource IconButton}" Content="&#xE893;" Click="Next_Click" />
@@ -148,11 +152,35 @@
                            VerticalAlignment="Center" Foreground="#9A9A9A" Opacity="0"
                            Visibility="Collapsed" IsHitTestVisible="False" />
 
-                <!-- Volume row (hover only): mute button | slider | percentage -->
-                <Grid x:Name="VolumeRow" Grid.Row="3" Height="22" Opacity="0" IsHitTestVisible="False">
+                <!-- Progress row (hover only): elapsed | seek bar | total -->
+                <Grid x:Name="ProgressRow" Grid.Row="3" Height="22" Opacity="0" IsHitTestVisible="False">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock x:Name="PosText" Grid.Column="0" Width="38" Foreground="#9A9A9A" FontSize="11"
+                               TextAlignment="Left" VerticalAlignment="Center" Text="0:00" />
+
+                    <Grid x:Name="ProgTrack" Grid.Column="1" Margin="4,0" Background="Transparent" Cursor="Hand"
+                          SizeChanged="ProgTrack_SizeChanged"
+                          MouseLeftButtonDown="Prog_Down" MouseMove="Prog_Move" MouseLeftButtonUp="Prog_Up">
+                        <Border Height="5" CornerRadius="2.5" Background="#33FFFFFF" VerticalAlignment="Center" />
+                        <Border x:Name="ProgFill" Height="5" CornerRadius="2.5" Background="White"
+                                VerticalAlignment="Center" HorizontalAlignment="Left" Width="0" />
+                    </Grid>
+
+                    <TextBlock x:Name="DurText" Grid.Column="2" Width="38" Foreground="#9A9A9A" FontSize="11"
+                               TextAlignment="Right" VerticalAlignment="Center" Text="0:00" />
+                </Grid>
+
+                <!-- Volume row (hover only): mute button | small slider | percentage -->
+                <Grid x:Name="VolumeRow" Grid.Row="4" Height="22" Opacity="0" IsHitTestVisible="False"
+                      HorizontalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="110" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
@@ -161,13 +189,13 @@
                             ToolTip="Mute / unmute Spotify" Click="VolIcon_Click" />
 
                     <!-- Custom slider: transparent background so the whole row is grabbable. -->
-                    <Grid x:Name="VolTrack" Grid.Column="1" Margin="6,0" Background="Transparent" Cursor="Hand"
+                    <Grid x:Name="VolTrack" Grid.Column="1" Margin="4,0" Background="Transparent" Cursor="Hand"
                           SizeChanged="VolTrack_SizeChanged"
                           MouseLeftButtonDown="Vol_Down" MouseMove="Vol_Move" MouseLeftButtonUp="Vol_Up">
-                        <Border Height="4" CornerRadius="2" Background="#33FFFFFF" VerticalAlignment="Center" />
-                        <Border x:Name="VolFill" Height="4" CornerRadius="2" Background="White"
+                        <Border Height="5" CornerRadius="2.5" Background="#33FFFFFF" VerticalAlignment="Center" />
+                        <Border x:Name="VolFill" Height="5" CornerRadius="2.5" Background="White"
                                 VerticalAlignment="Center" HorizontalAlignment="Left" Width="0" />
-                        <Ellipse x:Name="VolThumb" Width="10" Height="10" Fill="White"
+                        <Ellipse x:Name="VolThumb" Width="11" Height="11" Fill="White"
                                  VerticalAlignment="Center" HorizontalAlignment="Left" />
                     </Grid>
 

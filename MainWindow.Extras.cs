@@ -58,7 +58,37 @@ public partial class MainWindow
         _updateTimer.Start();
 
         _ = StartupUpdateCheck();
+
+        _notifications.Enabled = () => _settings.MessageAlerts;
+        _notifications.AllApps = () => _settings.AllNotifications;
+        _notifications.MessageReceived += OnMessageReceived;
+        _notifications.AccessDenied += () =>
+            TriggerAlert("Allow notification access in Windows Settings", "\uE783", Amber, 6000);
+        _notifications.Start();
     }
+
+    // ---- Message notifications --------------------------------------------
+
+    readonly NotificationWatcher _notifications = new();
+
+    void OnMessageReceived(IncomingMessage m)
+    {
+        TriggerAlert(m.Sender, "\uE8BD", Color.FromRgb(0x4F, 0xA8, 0xFF), 5000);
+        if (m.Body.Length > 0)
+        {
+            AlertText.Inlines.Add(new Run("   " + m.Body) { FontWeight = FontWeights.Normal, Foreground = _dimBrush });
+        }
+    }
+
+    /// <summary>Bell button: shows the newest notification Windows is holding right now.</summary>
+    async void Notify_Click(object sender, RoutedEventArgs e)
+    {
+        var m = await _notifications.GetLatestAsync();
+        if (m != null) OnMessageReceived(m);
+        else TriggerAlert("No notifications", "\uE7E7", Amber, 2500);
+    }
+
+    internal void TestMessage() => OnMessageReceived(new IncomingMessage("Juan Dela Cruz", "Hey, are you online?", "Messenger"));
 
     async Task StartupUpdateCheck()
     {
